@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Sprouts — K to Year 6 Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#EAF6F6;
+    --leaf:#3FA34D;
+    --leaf-dark:#2B7A38;
+    --leaf-bg:#E7F6EA;
+    --sun:#FFC94D;
+    --sun-dark:#E0A81E;
+    --coral:#FF6F59;
+    --coral-bg:#FFEDE9;
+    --ink:#2B3A3F;
+    --ink-soft:#6B7B80;
+    --rule:#DCEAE8;
+    --card:#FFFFFF;
+    --good:#3FA34D;
+    --good-bg:#E7F6EA;
+    --bad:#E85D4C;
+    --bad-bg:#FDEAE7;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--sky);
+    background-image: radial-gradient(circle at 92% 4%, rgba(63,163,77,0.10), transparent 40%),
+                       radial-gradient(circle at 6% 96%, rgba(255,201,77,0.14), transparent 45%);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:26px 16px 60px;
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;} }
+  .app{ width:100%; max-width:720px; }
+
+  .brand{ display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+  .brand-icon{ width:40px; height:40px; flex-shrink:0; }
+  .brand-text{ display:flex; flex-direction:column; }
+  .brand-mark{ font-family:'Baloo 2'; font-weight:800; font-size:26px; letter-spacing:-0.01em; color:var(--leaf-dark); line-height:1.1; }
+  .brand-tag{ font-family:'Nunito'; font-weight:700; font-size:12px; color:var(--ink-soft); letter-spacing:0.03em; }
+
+  .view{display:none;} .view.active{display:block;}
+
+  .card{
+    background:var(--card);
+    border:2px solid var(--rule);
+    border-radius:22px;
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow:0 2px 0 rgba(43,58,63,0.04);
+  }
+  .section-label{
+    font-family:'Baloo 2'; font-weight:700; font-size:15px; color:var(--leaf-dark);
+    margin:0 0 12px; display:flex; align-items:center; gap:8px;
+  }
+
+  .tab-bar{ display:flex; gap:4px; background:var(--card); border:2px solid var(--rule); border-radius:18px; padding:5px; margin-bottom:18px; }
+  .tab-btn{ flex:1; padding:11px 14px; border-radius:14px; border:none; background:transparent; font-family:'Baloo 2'; font-weight:700; font-size:15px; color:var(--ink-soft); cursor:pointer; }
+  .tab-btn.selected{ background:var(--leaf-bg); color:var(--leaf-dark); }
+  .tab-btn:focus-visible{ outline:3px solid var(--leaf); outline-offset:2px; }
+
+  .pill-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .pill{
+    flex:1; min-width:78px; padding:13px 12px; border-radius:16px; border:2px solid var(--rule);
+    background:var(--sky); font-family:'Baloo 2'; font-weight:700; font-size:15px; color:var(--ink);
+    cursor:pointer; text-align:center; transition:transform .1s ease, border-color .15s ease, background .15s ease;
+  }
+  .pill:hover{ transform:translateY(-1px); }
+  .pill.selected{ background:var(--leaf); border-color:var(--leaf-dark); color:#fff; }
+  .pill:focus-visible{ outline:3px solid var(--leaf-dark); outline-offset:2px; }
+
+  .level-pill{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .level-emoji{ font-size:22px; line-height:1; }
+
+  .subject-grid{ display:flex; gap:14px; }
+  .subject-card{ flex:1; border:2px solid var(--rule); border-radius:18px; padding:18px 14px; cursor:pointer; background:var(--sky); text-align:center; transition:transform .1s ease; }
+  .subject-card:hover{ transform:translateY(-1px); }
+  .subject-card.selected.maths{ border-color:var(--leaf); background:var(--leaf-bg); }
+  .subject-card.selected.english{ border-color:var(--sun-dark); background:#FFF7E4; }
+  .subject-icon{ font-size:30px; display:block; margin-bottom:6px; }
+  .subject-name{ font-family:'Baloo 2'; font-weight:700; font-size:17px; }
+  .subject-sub{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+
+  .checkbox-grid{ display:flex; flex-direction:column; gap:2px; }
+  .checkbox-row{ display:flex; align-items:center; gap:10px; padding:11px 8px; border-radius:12px; cursor:pointer; font-size:15px; font-weight:600; }
+  .checkbox-row:hover{ background:var(--sky); }
+  .checkbox-row input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--leaf); cursor:pointer; flex-shrink:0; }
+  .checkbox-all{ border-bottom:2px solid var(--rule); margin-bottom:6px; font-family:'Baloo 2'; font-weight:700; }
+  .placeholder-text{ color:var(--ink-soft); font-size:13.5px; padding:8px; }
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:15px 22px; border-radius:16px; border:none;
+    font-family:'Baloo 2'; font-weight:700; font-size:16px; cursor:pointer; width:100%; }
+  .btn:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+  .btn-go{ background:var(--leaf); color:#fff; box-shadow:0 4px 0 var(--leaf-dark); }
+  .btn-go:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--leaf-dark); }
+  .btn-go.english{ background:var(--sun-dark); box-shadow:0 4px 0 #B9860F; }
+  .btn-go.english:active{ box-shadow:0 1px 0 #B9860F; }
+  .btn-secondary{ background:var(--sky); border:2px solid var(--rule); color:var(--ink); }
+  .btn-secondary:hover{ border-color:var(--leaf); }
+  .btn-row{ display:flex; gap:12px; margin-top:6px; }
+  .link-btn{ background:none; border:none; color:var(--ink-soft); font-family:'Nunito'; font-weight:700; font-size:13.5px; cursor:pointer; text-decoration:underline; }
+
+  .test-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .test-meta{ font-family:'Baloo 2'; font-weight:700; font-size:13px; color:var(--ink-soft); }
+  .trail{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+  .dot{ width:22px; height:22px; border-radius:8px; border:2px solid var(--rule); background:var(--card); display:flex; align-items:center; justify-content:center; font-size:11px; font-family:'Baloo 2'; font-weight:700; color:var(--ink-soft); }
+  .dot.current{ border-color:var(--leaf-dark); border-width:3px; }
+  .dot.correct{ background:var(--good-bg); border-color:var(--good); color:var(--good); }
+  .dot.incorrect{ background:var(--bad-bg); border-color:var(--bad); color:var(--bad); }
+
+  .q-difficulty{ display:inline-block; font-family:'Baloo 2'; font-weight:700; font-size:11.5px; padding:4px 12px; border-radius:999px; margin-bottom:12px; }
+  .diff-basic{ background:#E9F0FF; color:#2A55A8; }
+  .diff-intermediate{ background:#FFF1D8; color:var(--sun-dark); }
+  .diff-advanced{ background:var(--coral-bg); color:var(--coral); }
+
+  .q-topic-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .q-topic{ font-family:'Nunito'; font-weight:700; font-size:12.5px; color:var(--ink-soft); }
+  .speak-btn{ background:var(--sky); border:2px solid var(--rule); border-radius:12px; padding:8px 12px; font-size:16px; cursor:pointer; line-height:1; }
+  .speak-btn:hover{ border-color:var(--leaf); }
+  .q-prompt{ font-family:'Baloo 2'; font-size:21px; font-weight:600; line-height:1.5; margin:0 0 20px; white-space:pre-line; }
+
+  .opt-list{ display:flex; flex-direction:column; gap:10px; }
+  .opt{ text-align:left; padding:14px 16px; border-radius:14px; border:2px solid var(--rule); background:var(--card); font-family:'Nunito'; font-weight:700; font-size:16px; cursor:pointer; }
+  .opt:hover{ border-color:var(--leaf); }
+  .opt.chosen{ border-color:var(--leaf-dark); background:var(--leaf-bg); }
+  .opt:focus-visible{ outline:3px solid var(--leaf-dark); outline-offset:2px; }
+
+  .numeric-row{ display:flex; align-items:center; gap:10px; }
+  .numeric-row input{ flex:1; padding:14px 16px; border-radius:14px; border:2px solid var(--rule); font-family:'Baloo 2'; font-weight:700; font-size:18px; }
+  .numeric-row input:focus-visible{ outline:3px solid var(--leaf-dark); outline-offset:2px; }
+  .unit-tag{ font-family:'Baloo 2'; font-weight:700; color:var(--ink-soft); font-size:15px; }
+
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+
+  .score-hero{ display:flex; align-items:center; gap:20px; padding:24px 22px; }
+  .score-num{ font-family:'Baloo 2'; font-weight:800; font-size:42px; line-height:1; color:var(--leaf-dark); }
+  .score-band{ font-family:'Baloo 2'; font-weight:800; font-size:18px; margin-bottom:4px; }
+  .score-sub{ font-size:13.5px; color:var(--ink-soft); }
+
+  .reinforce-note{ background:#FFF7E4; border:2px solid var(--sun); border-radius:14px; padding:12px 16px; font-size:13.5px; color:var(--ink); margin-bottom:16px; }
+  .reinforce-note b{ color:var(--sun-dark); }
+
+  .review-item{ border:2px solid var(--rule); border-radius:16px; padding:16px 18px; margin-bottom:12px; }
+  .review-item.correct{ border-left:5px solid var(--good); }
+  .review-item.incorrect{ border-left:5px solid var(--bad); }
+  .review-head{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  .review-icon{ font-family:'Baloo 2'; font-weight:700; font-size:13px; }
+  .review-icon.correct{ color:var(--good); } .review-icon.incorrect{ color:var(--bad); }
+  .review-prompt{ font-family:'Baloo 2'; font-weight:600; font-size:15.5px; margin:6px 0 8px; white-space:pre-line; }
+  .review-line{ font-size:13.5px; margin:2px 0; color:var(--ink); }
+  .review-line b{ color:var(--ink); }
+  .working-block{ margin-top:10px; padding:12px 14px; background:var(--sky); border-radius:12px; border:2px dashed var(--rule); }
+  .working-label{ font-family:'Baloo 2'; font-weight:700; font-size:11px; color:var(--ink-soft); margin:0 0 4px; }
+  .working-text{ font-size:13.5px; color:var(--ink); margin:0; line-height:1.5; }
+
+  .history-summary-row{ display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .history-stat-card{ flex:1; min-width:120px; background:var(--card); border:2px solid var(--rule); border-radius:16px; padding:16px; text-align:center; }
+  .history-stat-num{ font-family:'Baloo 2'; font-weight:800; font-size:24px; color:var(--leaf-dark); }
+  .history-stat-label{ font-size:11.5px; color:var(--ink-soft); font-weight:700; margin-top:4px; }
+  .trend-up{ color:var(--good); } .trend-down{ color:var(--bad); } .trend-flat{ color:var(--ink-soft); }
+  .chart-legend{ display:flex; gap:18px; justify-content:center; margin-top:10px; font-size:12.5px; color:var(--ink-soft); flex-wrap:wrap; }
+  .chart-legend span{ display:flex; align-items:center; gap:6px; }
+  .legend-dot{ width:10px; height:10px; border-radius:4px; display:inline-block; }
+  .legend-line{ width:16px; height:2px; background:var(--ink); display:inline-block; }
+  .history-log-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 4px; border-bottom:2px solid var(--rule); gap:10px; flex-wrap:wrap; }
+  .history-log-row:last-child{ border-bottom:none; }
+  .history-log-meta{ font-size:13px; color:var(--ink); font-weight:600; }
+  .history-log-date{ font-size:11.5px; color:var(--ink-soft); }
+  .history-log-score{ font-family:'Baloo 2'; font-weight:700; font-size:14px; padding:4px 12px; border-radius:999px; }
+  .history-empty{ text-align:center; color:var(--ink-soft); font-size:14px; padding:24px 12px; }
+
+  footer.note{ text-align:center; font-size:12px; color:var(--ink-soft); margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 48 48" fill="none">
+      <path d="M24 44V26" stroke="#2B7A38" stroke-width="3" stroke-linecap="round"/>
+      <path d="M24 28C24 28 10 26 10 14C22 14 24 28 24 28Z" fill="#3FA34D"/>
+      <path d="M24 24C24 24 38 22 38 10C26 10 24 24 24 24Z" fill="#4FBF5E"/>
+    </svg>
+    <div class="brand-text">
+      <div class="brand-mark">Skill Sprouts</div>
+      <div class="brand-tag">KINDER TO YEAR 6 · MATHS + ENGLISH</div>
+    </div>
+  </div>
+
+  <div class="tab-bar" id="tab-bar">
+    <button class="tab-btn selected" id="tab-practice-btn">Practice</button>
+    <button class="tab-btn" id="tab-history-btn">My Progress</button>
+  </div>
+
+  <!-- HOME VIEW -->
+  <div id="home-view" class="view active">
+    <div class="card">
+      <p class="section-label">🌟 Who's playing?</p>
+      <input type="text" id="student-name-input" placeholder="Enter a name" style="width:100%; padding:13px 14px; border-radius:14px; border:2px solid var(--rule); font-family:'Nunito'; font-weight:700; font-size:15px;">
+    </div>
+
+    <div class="card">
+      <p class="section-label">1️⃣ Pick a year</p>
+      <div class="pill-row" id="year-row">
+        <button class="pill" data-year="K">K</button>
+        <button class="pill" data-year="1">Yr 1</button>
+        <button class="pill" data-year="2">Yr 2</button>
+        <button class="pill" data-year="3">Yr 3</button>
+        <button class="pill" data-year="4">Yr 4</button>
+        <button class="pill" data-year="5">Yr 5</button>
+        <button class="pill" data-year="6">Yr 6</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">2️⃣ Pick a subject</p>
+      <div class="subject-grid" id="subject-row">
+        <div class="subject-card maths" data-subject="maths">
+          <span class="subject-icon">🔢</span>
+          <div class="subject-name">Maths</div>
+          <div class="subject-sub">Numbers & shapes</div>
+        </div>
+        <div class="subject-card english" data-subject="english">
+          <span class="subject-icon">📚</span>
+          <div class="subject-name">English</div>
+          <div class="subject-sub">Words & stories</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">3️⃣ Pick topics</p>
+      <label class="checkbox-row checkbox-all" id="topic-select-all-row">
+        <input type="checkbox" id="topic-select-all"><span>Select all</span>
+      </label>
+      <div id="topic-checkboxes" class="checkbox-grid"><p class="placeholder-text">Pick a year and subject first</p></div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">4️⃣ How tricky?</p>
+      <div class="pill-row" id="level-row">
+        <button class="pill level-pill" data-level="basic"><span class="level-emoji">🌱</span>Easy</button>
+        <button class="pill level-pill selected" data-level="intermediate"><span class="level-emoji">🌿</span>Medium</button>
+        <button class="pill level-pill" data-level="advanced"><span class="level-emoji">🌳</span>Hard</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">5️⃣ How many questions?</p>
+      <div class="pill-row" id="length-row">
+        <button class="pill selected" data-length="10">10</button>
+        <button class="pill" data-length="15">15</button>
+        <button class="pill" data-length="20">20</button>
+      </div>
+    </div>
+
+    <button class="btn btn-go" id="start-btn" disabled>Pick a year, subject &amp; topic</button>
+  </div>
+
+  <!-- WARMUP VIEW -->
+  <div id="warmup-view" class="view">
+    <div id="warmup-maths-section">
+      <div class="card" id="warmup-intro">
+        <p class="section-label">🔥 Quick Maths Warm-up</p>
+        <p class="q-prompt" style="font-size:18px;">60 seconds of quick add &amp; subtract (and more for older years). Answer as many as you can!</p>
+        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:18px;">Type your answer and press Enter for the next one.</p>
+        <button class="btn btn-go" id="warmup-start-btn">Start Warm-up</button>
+        <button class="link-btn" id="warmup-skip-btn" style="display:block; margin:14px auto 0;">Skip warm-up →</button>
+      </div>
+      <div class="card" id="warmup-active" style="display:none;">
+        <div class="test-top"><div class="test-meta">WARM-UP</div><div class="test-meta" id="warmup-timer">60s</div></div>
+        <p class="q-prompt" id="warmup-prompt" style="font-size:30px; text-align:center; margin:26px 0;"></p>
+        <div class="numeric-row"><input type="number" step="any" id="warmup-input" placeholder="Your answer — press Enter"></div>
+        <p style="text-align:center; font-weight:700; font-size:13px; color:var(--ink-soft); margin-top:16px;" id="warmup-live-score">Correct: 0 · Attempted: 0</p>
+      </div>
+      <div class="card" id="warmup-summary" style="display:none; text-align:center;">
+        <p class="section-label" style="justify-content:center;">⏰ Time's up!</p>
+        <div class="score-num" id="warmup-final-score" style="margin-bottom:6px;">0</div>
+        <p class="score-sub" id="warmup-final-sub">correct out of 0 attempted</p>
+        <button class="btn btn-go" id="warmup-continue-btn" style="margin-top:18px;">Continue →</button>
+      </div>
+    </div>
+
+    <div id="sightword-section" style="display:none;">
+      <div class="card" id="sightword-intro">
+        <p class="section-label">🔊 Sight Word Sprint</p>
+        <p class="q-prompt" style="font-size:18px;">Listen to the word, then tap the matching word. 10 words per round.</p>
+        <p class="section-label" style="margin-top:14px;">Voice &amp; speed</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select class="voice-select" style="flex:1; min-width:160px;"></select>
+          <div class="pill-row rate-row" style="flex:0 0 auto; min-width:150px;">
+            <button class="pill" data-rate="0.7">Slow</button>
+            <button class="pill selected" data-rate="0.9">Normal</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary voice-test-btn" style="margin-top:10px;">🔊 Test backup voice</button>
+        <button class="btn btn-go english" id="sightword-start-btn" style="margin-top:18px;">Start Sprint</button>
+        <button class="link-btn" id="sightword-skip-btn" style="display:block; margin:14px auto 0;">Skip warm-up →</button>
+      </div>
+      <div class="card" id="sightword-active" style="display:none;">
+        <div class="test-top"><div class="test-meta">SIGHT WORDS</div><div class="test-meta" id="sightword-progress">Word 1 / 10</div></div>
+        <div style="text-align:center; margin:20px 0 14px;"><button class="btn btn-secondary" id="sightword-replay-btn" style="width:auto; padding:12px 22px;">🔊 Play word</button></div>
+        <div class="opt-list" id="sightword-options"></div>
+        <p style="text-align:center; font-weight:700; font-size:13px; color:var(--ink-soft); margin-top:16px;" id="sightword-live-score">Correct: 0 / 10</p>
+      </div>
+      <div class="card" id="sightword-summary" style="display:none; text-align:center;">
+        <p class="section-label" style="justify-content:center;">🎉 Sprint complete!</p>
+        <div class="score-num" id="sightword-final-score" style="margin-bottom:6px;">0/10</div>
+        <button class="btn btn-go english" id="sightword-continue-btn" style="margin-top:18px;">Continue →</button>
+      </div>
+    </div>
+
+    <div id="spellingbee-section" style="display:none;">
+      <div class="card" id="spellingbee-intro">
+        <p class="section-label">🐝 Spelling Bee</p>
+        <p class="q-prompt" style="font-size:18px;">Listen to each word, then type the spelling. 10 words per round.</p>
+        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:10px;">Plays a real recorded pronunciation when possible, with a backup voice you can pick below.</p>
+        <p class="section-label" style="margin-top:6px;">Voice &amp; speed</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select class="voice-select" style="flex:1; min-width:160px;"></select>
+          <div class="pill-row rate-row" style="flex:0 0 auto; min-width:150px;">
+            <button class="pill" data-rate="0.7">Slow</button>
+            <button class="pill selected" data-rate="0.9">Normal</button>
+          </div>
+        </div>
+        <button class="btn btn-secondary voice-test-btn" style="margin-top:10px;">🔊 Test backup voice</button>
+        <button class="btn btn-go english" id="spellingbee-start-btn" style="margin-top:18px;">Start Spelling Bee</button>
+        <button class="link-btn" id="spellingbee-skip-btn" style="display:block; margin:14px auto 0;">Skip warm-up →</button>
+      </div>
+      <div class="card" id="spellingbee-active" style="display:none;">
+        <div class="test-top"><div class="test-meta">SPELLING BEE</div><div class="test-meta" id="spellingbee-progress">Word 1 / 10</div></div>
+        <div style="text-align:center; margin:20px 0 8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="spellingbee-replay-btn" style="width:auto; padding:12px 22px;">🔊 Play word</button>
+          <button class="btn btn-secondary" id="spellingbee-explain-btn" style="width:auto; padding:12px 22px;">💡 What does it mean?</button>
+        </div>
+        <p id="spellingbee-explain-text" style="display:none; text-align:center; font-size:13.5px; color:var(--ink); background:var(--sun-bg,#FFF6DE); border:1px solid var(--sun); border-radius:12px; padding:12px 16px; margin:0 0 14px;"></p>
+        <div class="numeric-row"><input type="text" id="spellingbee-input" placeholder="Type the word — press Enter" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <p style="text-align:center; font-weight:700; font-size:13px; color:var(--ink-soft); margin-top:16px;" id="spellingbee-live-score">Correct: 0 / 0</p>
+      </div>
+      <div class="card" id="spellingbee-summary" style="display:none;">
+        <p class="section-label" style="text-align:center; justify-content:center;">🎉 Spelling bee complete!</p>
+        <div style="text-align:center;"><div class="score-num" id="spellingbee-final-score" style="margin-bottom:6px;">0/10</div></div>
+        <div id="spellingbee-review" style="margin-top:18px;"></div>
+        <button class="btn btn-go english" id="spellingbee-continue-btn" style="margin-top:18px;">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST VIEW -->
+  <div id="test-view" class="view">
+    <div class="test-top">
+      <div class="test-meta" id="test-meta-label">YEAR K · MATHS</div>
+      <div class="test-meta" id="test-progress-label">Q1 / 10</div>
+    </div>
+    <div class="trail" id="trail"></div>
+    <div class="card">
+      <span class="q-difficulty" id="q-diff-tag">EASY</span>
+      <div class="q-topic-row">
+        <p class="q-topic" id="q-topic-label"></p>
+        <button class="speak-btn" id="speak-question-btn" title="Read this aloud">🔊</button>
+      </div>
+      <p class="q-prompt" id="q-prompt"></p>
+      <div id="answer-area"></div>
+    </div>
+    <div class="nav-row">
+      <button class="link-btn" id="quit-btn">Quit to home</button>
+      <button class="btn btn-go" id="next-btn" style="width:auto; padding:13px 26px;" disabled>Submit</button>
+    </div>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div id="results-view" class="view">
+    <div class="card score-hero">
+      <div><div class="score-num" id="score-num">0/0</div></div>
+      <div><div class="score-band" id="score-band">—</div><div class="score-sub" id="score-sub">—</div></div>
+    </div>
+    <p class="reinforce-note" id="reinforce-note" style="display:none;"></p>
+    <div id="review-list"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="retry-btn">Try again</button>
+      <button class="btn btn-go" id="home-btn">New activity</button>
+    </div>
+    <button class="link-btn" id="view-history-from-results-btn" style="display:block; margin:14px auto 0;">See My Progress →</button>
+  </div>
+
+  <!-- HISTORY VIEW -->
+  <div id="history-view" class="view">
+    <div class="card">
+      <p class="section-label">🔍 Filter</p>
+      <div class="pill-row" id="history-student-row"></div>
+      <div class="pill-row" id="history-subject-row" style="margin-top:10px;">
+        <button class="pill selected" data-subj="all">All</button>
+        <button class="pill" data-subj="maths">Maths</button>
+        <button class="pill" data-subj="english">English</button>
+      </div>
+    </div>
+    <div id="history-summary-cards" class="history-summary-row"></div>
+    <div class="card" id="history-chart-card">
+      <p class="section-label">📈 Correct vs incorrect, with trend</p>
+      <div id="history-chart-container"></div>
+      <div class="chart-legend">
+        <span><i class="legend-dot" style="background:var(--good);"></i>Correct</span>
+        <span><i class="legend-dot" style="background:var(--bad);"></i>Incorrect</span>
+        <span><i class="legend-line"></i>Accuracy trend</span>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-label">📋 Activity log</p>
+      <div id="history-log"></div>
+    </div>
+  </div>
+
+  <footer class="note">Questions are freshly made each time — practice as much as you like! 🌱</footer>
+</div>
+
+<script>
+/* ============================= UTILITIES (shared engine, same as Test Bench) ============================= */
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[rnd(0,arr.length-1)]; }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=rnd(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function gcdOf(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function round1(n){ return Math.round(n*10)/10; }
+function round2(n){ return Math.round(n*100)/100; }
+
+let qCounter=0;
+function mcqQ(topic,difficulty,prompt,correct,distractors,explanation){
+  const opts = shuffle([String(correct), ...distractors.map(String)]);
+  return { id:qCounter++, type:'mcq', topic, difficulty, prompt, options:opts, correct:String(correct), explanation };
+}
+function numQ(topic,difficulty,prompt,answer,opts){
+  opts = opts||{};
+  return { id:qCounter++, type:'numeric', topic, difficulty, prompt, answer, tolerance:opts.tolerance||0.001, unit:opts.unit||'', explanation:opts.explanation||'' };
+}
+function numDistractors(correct, tweaks){
+  const seen = new Set([correct]);
+  const out = [];
+  for(const t of tweaks){
+    let v = typeof t==='function' ? t(correct) : correct+t;
+    v = Math.round(v*100)/100;
+    if(!seen.has(v)){ seen.add(v); out.push(v); }
+    if(out.length>=3) break;
+  }
+  while(out.length<3){
+    const v = Math.round((correct + rnd(-6,6) + (Math.random()<0.5?0:0.5))*100)/100;
+    if(!seen.has(v)){ seen.add(v); out.push(v); }
+  }
+  return out.slice(0,3);
+}
+function uniqueStrOptions(correct, candidates, padFn){
+  const set = new Set([String(correct)]);
+  const out = [];
+  for(const c of candidates){
+    const s = String(c);
+    if(!set.has(s)){ set.add(s); out.push(s); }
+    if(out.length>=3) break;
+  }
+  let i=1;
+  while(out.length<3){
+    const v = String(padFn(i++));
+    if(!set.has(v)){ set.add(v); out.push(v); }
+    if(i>50) break;
+  }
+  return out;
+}
+
+/* ============================= MATHS — KINDERGARTEN ============================= */
+const MK = {};
+const SHAPE_SIDES = {triangle:3, square:4, rectangle:4, pentagon:5, hexagon:6};
+const SHAPE_NAMES = Object.keys(SHAPE_SIDES);
+
+MK.countingNumbers = (diff) => {
+  if(diff==='basic'){
+    const n = rnd(1,5);
+    return numQ('Counting & Numbers','basic', `Count the stars: ${'\u2b50'.repeat(n)}\nHow many stars are there?`, n, {explanation:`There are ${n} stars.`});
+  }
+  if(diff==='intermediate'){
+    const n = rnd(6,10);
+    return numQ('Counting & Numbers','intermediate', `Count the apples: ${'\ud83c\udf4e'.repeat(n)}\nHow many apples are there?`, n, {explanation:`There are ${n} apples.`});
+  }
+  const start = rnd(1,7);
+  const seq = [start, start+1, null, start+3];
+  return numQ('Counting & Numbers','advanced', `What number is missing?\n${seq.map(x=>x===null?'__':x).join(', ')}`, start+2, {explanation:`Counting on: ${start}, ${start+1}, ${start+2}, ${start+3}`});
+};
+
+MK.additionTo10 = (diff) => {
+  if(diff==='basic'){
+    const a=rnd(1,3), b=rnd(1,2);
+    return numQ('Addition to 10','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a} + ${b} = ${a+b}`});
+  }
+  if(diff==='intermediate'){
+    const a=rnd(1,6), b=rnd(1,10-a);
+    return numQ('Addition to 10','intermediate', `${a} + ${b} = ?`, a+b, {explanation:`${a} + ${b} = ${a+b}`});
+  }
+  const a=rnd(1,4), b=rnd(1,3), c=rnd(1,3);
+  return numQ('Addition to 10','advanced', `${a} + ${b} + ${c} = ?`, a+b+c, {explanation:`${a} + ${b} + ${c} = ${a+b+c}`});
+};
+
+MK.subtractionTo10 = (diff) => {
+  if(diff==='basic'){
+    const b=rnd(1,2), a=b+rnd(1,3);
+    return numQ('Subtraction to 10','basic', `${a} - ${b} = ?`, a-b, {explanation:`${a} - ${b} = ${a-b}`});
+  }
+  if(diff==='intermediate'){
+    const a=rnd(5,10), b=rnd(1,a);
+    return numQ('Subtraction to 10','intermediate', `${a} - ${b} = ?`, a-b, {explanation:`${a} - ${b} = ${a-b}`});
+  }
+  const total=rnd(6,10), eaten=rnd(1,total-1);
+  return numQ('Subtraction to 10','advanced', `You have ${total} cookies. You eat ${eaten}. How many are left?`, total-eaten, {explanation:`${total} - ${eaten} = ${total-eaten}`});
+};
+
+MK.shapes = (diff) => {
+  if(diff==='basic'){
+    const shape = pick(['triangle','square','circle']);
+    if(shape==='circle'){
+      return mcqQ('Shapes','basic', 'Which shape is round with no corners?', 'circle', ['triangle','square','rectangle'], 'A circle is perfectly round and has no straight sides or corners.');
+    }
+    return mcqQ('Shapes','basic', `Which shape has ${SHAPE_SIDES[shape]} sides?`, shape, shuffle(SHAPE_NAMES.filter(s=>s!==shape)).slice(0,3), `A ${shape} has ${SHAPE_SIDES[shape]} sides.`);
+  }
+  if(diff==='intermediate'){
+    const shape = pick(['square','rectangle','triangle','pentagon']);
+    return numQ('Shapes','intermediate', `How many sides does a ${shape} have?`, SHAPE_SIDES[shape], {explanation:`A ${shape} has ${SHAPE_SIDES[shape]} sides.`});
+  }
+  const shape = pick(SHAPE_NAMES);
+  const correct = String(SHAPE_SIDES[shape])+' sides';
+  const distractors = uniqueStrOptions(correct, SHAPE_NAMES.filter(s=>s!==shape).map(s=>SHAPE_SIDES[s]+' sides'), i=>(SHAPE_SIDES[shape]+i+1)+' sides');
+  return mcqQ('Shapes','advanced', `A hexagon and a ${shape} — which has more sides, or do they match? How many sides does a ${shape} have?`, correct, distractors, `A ${shape} has ${SHAPE_SIDES[shape]} sides.`);
+};
+
+MK.patterns = (diff) => {
+  const symbolSets = [['\ud83d\udd34','\ud83d\udd35'],['\u2b50','\ud83c\udf19'],['\ud83c\udf4e','\ud83c\udf4c']];
+  if(diff==='basic'){
+    const [a,b] = pick(symbolSets);
+    const pattern = [a,b,a,b,a];
+    const otherSymbols = symbolSets.flat().filter(s=>s!==a && s!==b);
+    const distractors = shuffle([a, ...otherSymbols]).slice(0,3);
+    return mcqQ('Patterns','basic', `What comes next?\n${pattern.join(' ')} ___`, b, distractors, `The pattern repeats ${a}, ${b} — so next is ${b}.`);
+  }
+  if(diff==='intermediate'){
+    const [a,b,c] = ['\ud83d\udfe2','\ud83d\udfe1','\ud83d\udfe3'];
+    const pattern = [a,b,c,a,b];
+    const distractors = shuffle([a,b,c].filter(s=>s!==c));
+    return mcqQ('Patterns','intermediate', `What comes next?\n${pattern.join(' ')} ___`, c, distractors.concat(['\u26aa']).slice(0,3), `The pattern repeats ${a}, ${b}, ${c} — so next is ${c}.`);
+  }
+  const step = pick([2,5]);
+  const start = rnd(0,3)*step;
+  const seq = [start, start+step, start+step*2];
+  const ans = start+step*3;
+  const distractors = numDistractors(ans, [step, -step, step*2]);
+  return numQ('Patterns','advanced', `What number comes next?\n${seq.join(', ')}, ___`, ans, {explanation:`Counting by ${step}s: ${seq.join(', ')}, ${ans}`});
+};
+
+const MATHSK_TOPICS = [
+  {key:'countingNumbers', label:'Counting & Numbers', gen:MK.countingNumbers},
+  {key:'additionTo10', label:'Addition to 10', gen:MK.additionTo10},
+  {key:'subtractionTo10', label:'Subtraction to 10', gen:MK.subtractionTo10},
+  {key:'shapesK', label:'Shapes', gen:MK.shapes},
+  {key:'patternsK', label:'Patterns', gen:MK.patterns},
+];
+
+/* ============================= MATHS — YEAR 1 ============================= */
+const M1 = {};
+
+M1.additionTo20 = (diff) => {
+  if(diff==='basic'){ const a=rnd(1,8), b=rnd(1,10-a>0?10-a:2); return numQ('Addition to 20','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  if(diff==='intermediate'){ const a=rnd(5,15), b=rnd(1,20-a); return numQ('Addition to 20','intermediate', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  const a=rnd(1,8), b=rnd(1,6), c=rnd(1,6);
+  return numQ('Addition to 20','advanced', `${a} + ${b} + ${c} = ?`, a+b+c, {explanation:`${a}+${b}+${c}=${a+b+c}`});
+};
+M1.subtractionTo20 = (diff) => {
+  if(diff==='basic'){ const b=rnd(1,5), a=b+rnd(1,5); return numQ('Subtraction to 20','basic', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
+  if(diff==='intermediate'){ const a=rnd(10,20), b=rnd(1,a); return numQ('Subtraction to 20','intermediate', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
+  const total=rnd(12,20), gone=rnd(2,total-2);
+  return numQ('Subtraction to 20','advanced', `There are ${total} birds on a fence. ${gone} fly away. How many are left?`, total-gone, {explanation:`${total}-${gone}=${total-gone}`});
+};
+M1.placeValue1 = (diff) => {
+  if(diff==='basic'){
+    const tens=rnd(1,9), ones=rnd(0,9), num=tens*10+ones;
+    return numQ('Place Value','basic', `In the number ${num}, what digit is in the tens place?`, tens, {explanation:`${num} has ${tens} tens and ${ones} ones.`});
+  }
+  if(diff==='intermediate'){
+    const tens=rnd(1,9), ones=rnd(0,9);
+    return numQ('Place Value','intermediate', `${tens} tens and ${ones} ones make what number?`, tens*10+ones, {explanation:`${tens} tens = ${tens*10}, plus ${ones} ones = ${tens*10+ones}`});
+  }
+  const a=rnd(10,99);
+  let b=rnd(10,99);
+  while(b===a) b=rnd(10,99);
+  const bigger = Math.max(a,b);
+  return mcqQ('Place Value','advanced', `Which number is bigger: ${a} or ${b}?`, String(bigger), [String(Math.min(a,b))], `${bigger} is bigger than ${Math.min(a,b)}.`);
+};
+M1.shapesMeasurement1 = (diff) => {
+  if(diff==='basic'){
+    const shape = pick(SHAPE_NAMES);
+    return numQ('Shapes & Measurement','basic', `How many sides does a ${shape} have?`, SHAPE_SIDES[shape], {explanation:`A ${shape} has ${SHAPE_SIDES[shape]} sides.`});
+  }
+  if(diff==='intermediate'){
+    const a=rnd(5,20);
+    let b=rnd(5,20);
+    while(b===a) b=rnd(5,20);
+    const longer = a>b?'Pencil A':'Pencil B';
+    return mcqQ('Shapes & Measurement','intermediate', `Pencil A is ${a}cm long. Pencil B is ${b}cm long. Which is longer?`, longer, [longer==='Pencil A'?'Pencil B':'Pencil A'], `${Math.max(a,b)}cm is longer than ${Math.min(a,b)}cm.`);
+  }
+  const side = rnd(2,10);
+  return numQ('Shapes & Measurement','advanced', `A square has sides of ${side}cm. What is its perimeter (add up all 4 sides)?`, side*4, {unit:'cm', explanation:`${side}+${side}+${side}+${side} = ${side*4}cm`});
+};
+M1.moneyTime1 = (diff) => {
+  if(diff==='basic'){
+    const coins = {'5c':5,'10c':10,'20c':20,'50c':50,'$1':100,'$2':200};
+    const keys = Object.keys(coins);
+    const target = pick(keys);
+    return mcqQ('Money & Time','basic', `Which coin is worth ${coins[target]} cents?`, target, shuffle(keys.filter(k=>k!==target)).slice(0,3), `${target} is worth ${coins[target]} cents.`);
+  }
+  if(diff==='intermediate'){
+    const vals=[5,10,20,50], a=pick(vals), b=pick(vals);
+    return numQ('Money & Time','intermediate', `You have a ${a}c coin and a ${b}c coin. How much do you have in total (cents)?`, a+b, {unit:'c', explanation:`${a}+${b}=${a+b} cents`});
+  }
+  const hour = rnd(1,12);
+  const correct = `${hour}:00`;
+  const distractors = uniqueStrOptions(correct, [`${hour}:30`, `${(hour%12)+1}:00`, `${hour}:15`], i=>`${hour}:0${i}`);
+  return mcqQ('Money & Time','advanced', `The clock shows "${hour} o'clock". What is this in digital time?`, correct, distractors, `${hour} o'clock = ${correct}`);
+};
+
+const MATHS1_TOPICS = [
+  {key:'additionTo20', label:'Addition to 20', gen:M1.additionTo20},
+  {key:'subtractionTo20', label:'Subtraction to 20', gen:M1.subtractionTo20},
+  {key:'placeValue1', label:'Place Value', gen:M1.placeValue1},
+  {key:'shapesMeasurement1', label:'Shapes & Measurement', gen:M1.shapesMeasurement1},
+  {key:'moneyTime1', label:'Money & Time', gen:M1.moneyTime1},
+];
+
+/* ============================= MATHS — YEAR 2 ============================= */
+const M2 = {};
+M2.additionTo100 = (diff) => {
+  if(diff==='basic'){ const a=rnd(10,80), b=rnd(1,9); return numQ('Addition to 100','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  if(diff==='intermediate'){ const a=rnd(10,70), b=rnd(10,29); return numQ('Addition to 100','intermediate', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  const a=rnd(10,40), b=rnd(10,30), c=rnd(5,20);
+  return numQ('Addition to 100','advanced', `${a} + ${b} + ${c} = ?`, a+b+c, {explanation:`${a}+${b}+${c}=${a+b+c}`});
+};
+M2.subtractionTo100 = (diff) => {
+  if(diff==='basic'){ const a=rnd(20,90), b=rnd(1,9); return numQ('Subtraction to 100','basic', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
+  if(diff==='intermediate'){ const a=rnd(40,99), b=rnd(10,a-5); return numQ('Subtraction to 100','intermediate', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
+  const total=rnd(50,100), spent=rnd(10,total-10);
+  return numQ('Subtraction to 100','advanced', `You have $${total}. You spend $${spent}. How much is left?`, total-spent, {unit:'$', explanation:`${total}-${spent}=${total-spent}`});
+};
+M2.multiplicationBasics = (diff) => {
+  if(diff==='basic'){ const n=rnd(1,10); return numQ('Multiplication Basics','basic', `${n} × 2 = ?`, n*2, {explanation:`${n}×2=${n*2}`}); }
+  if(diff==='intermediate'){ const n=rnd(1,10); return numQ('Multiplication Basics','intermediate', `${n} × 5 = ?`, n*5, {explanation:`${n}×5=${n*5}`}); }
+  const n=rnd(1,10);
+  return numQ('Multiplication Basics','advanced', `${n} × 10 = ?`, n*10, {explanation:`${n}×10=${n*10}`});
+};
+M2.fractions2 = (diff) => {
+  if(diff==='basic'){
+    return mcqQ('Fractions','basic', 'A pizza is cut into 2 equal parts. 1 part is eaten. What fraction was eaten?', '1/2', ['1/3','2/2','1/4'], '1 out of 2 equal parts = 1/2.');
+  }
+  if(diff==='intermediate'){
+    return mcqQ('Fractions','intermediate', 'A pizza is cut into 4 equal parts. 1 part is eaten. What fraction was eaten?', '1/4', ['1/2','1/3','2/4'], '1 out of 4 equal parts = 1/4.');
+  }
+  return mcqQ('Fractions','advanced', 'Which fraction is bigger: 1/2 or 1/4?', '1/2', ['1/4'], '1/2 is bigger because the pizza is cut into fewer, larger pieces.');
+};
+M2.moneyTime2 = (diff) => {
+  if(diff==='basic'){
+    const dollars=rnd(1,9), cents=pick([0,50]);
+    return numQ('Money & Time','basic', `You have $${dollars}${cents?'.50':'.00'}. How many cents is that in total?`, dollars*100+cents, {unit:'c', explanation:`$${dollars}${cents?'.50':''} = ${dollars*100+cents} cents`});
+  }
+  if(diff==='intermediate'){
+    const hour=rnd(1,12), half=true;
+    const correct = `${hour}:30`;
+    const distractors = uniqueStrOptions(correct, [`${hour}:00`, `${(hour%12)+1}:30`, `${hour}:15`], i=>`${hour}:3${i}`);
+    return mcqQ('Money & Time','intermediate', `The clock shows "half past ${hour}". What is this in digital time?`, correct, distractors, `Half past ${hour} = ${correct}`);
+  }
+  const price=rnd(2,18), paid=price+pick([1,2,5]);
+  return numQ('Money & Time','advanced', `An item costs $${price}. You pay with $${paid}. How much change do you get?`, paid-price, {unit:'$', explanation:`${paid}-${price}=${paid-price}`});
+};
+
+const MATHS2_TOPICS = [
+  {key:'additionTo100', label:'Addition to 100', gen:M2.additionTo100},
+  {key:'subtractionTo100', label:'Subtraction to 100', gen:M2.subtractionTo100},
+  {key:'multiplicationBasics', label:'Multiplication Basics', gen:M2.multiplicationBasics},
+  {key:'fractions2', label:'Fractions', gen:M2.fractions2},
+  {key:'moneyTime2', label:'Money & Time', gen:M2.moneyTime2},
+];
+
+
+/* ============================= MATHS — YEAR 3 ============================= */
+const M3 = {};
+M3.addSub3digit = (diff) => {
+  if(diff==='basic'){ const a=rnd(10,80), b=rnd(10,19); return numQ('Addition & Subtraction','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  if(diff==='intermediate'){ const a=rnd(100,800), b=rnd(50,199); const op=pick(['+','-']); const ans = op==='+'?a+b:a-b; return numQ('Addition & Subtraction','intermediate', `${a} ${op} ${b} = ?`, ans, {explanation:`${a}${op}${b}=${ans}`}); }
+  const a=rnd(100,500), b=rnd(50,300), c=rnd(20,150);
+  return numQ('Addition & Subtraction','advanced', `${a} + ${b} - ${c} = ?`, a+b-c, {explanation:`${a}+${b}=${a+b}, then -${c} = ${a+b-c}`});
+};
+M3.multiplicationFacts3 = (diff) => {
+  if(diff==='basic'){ const a=rnd(2,5), b=rnd(2,10); return numQ('Multiplication Facts','basic', `${a} × ${b} = ?`, a*b, {explanation:`${a}×${b}=${a*b}`}); }
+  if(diff==='intermediate'){ const a=rnd(6,9), b=rnd(2,10); return numQ('Multiplication Facts','intermediate', `${a} × ${b} = ?`, a*b, {explanation:`${a}×${b}=${a*b}`}); }
+  const b=rnd(2,10), ans=rnd(2,10)*b;
+  return numQ('Multiplication Facts','advanced', `? × ${b} = ${ans}. What is the missing number?`, ans/b, {explanation:`${ans}÷${b}=${ans/b}`});
+};
+M3.divisionFacts3 = (diff) => {
+  if(diff==='basic'){ const b=rnd(2,5), q=rnd(2,10); return numQ('Division Facts','basic', `${b*q} ÷ ${b} = ?`, q, {explanation:`${b*q}÷${b}=${q}`}); }
+  if(diff==='intermediate'){ const b=rnd(6,9), q=rnd(2,10); return numQ('Division Facts','intermediate', `${b*q} ÷ ${b} = ?`, q, {explanation:`${b*q}÷${b}=${q}`}); }
+  const b=rnd(3,9), q=rnd(3,9), extra=rnd(1,b-1);
+  return numQ('Division Facts','advanced', `${b*q+extra} ÷ ${b} = ${q} remainder ?. What is the remainder?`, extra, {explanation:`${b*q+extra}=${b}×${q}+${extra}, remainder ${extra}`});
+};
+M3.fractions3 = (diff) => {
+  if(diff==='basic'){
+    return mcqQ('Fractions','basic', 'A cake is cut into 3 equal parts. 1 part is eaten. What fraction is left?', '2/3', ['1/3','3/3','1/2'], '2 out of 3 parts remain = 2/3.');
+  }
+  if(diff==='intermediate'){
+    return mcqQ('Fractions','intermediate', 'Which fraction is equivalent to 1/2?', '2/4', ['1/4','3/4','1/3'], '2/4 simplifies to 1/2.');
+  }
+  const d=pick([3,4,5,6]), n1=rnd(1,d-1);
+  let n2=rnd(1,d-1);
+  while(n2===n1) n2=rnd(1,d-1);
+  const bigger = Math.max(n1,n2);
+  return mcqQ('Fractions','advanced', `Which is bigger: ${n1}/${d} or ${n2}/${d}?`, `${bigger}/${d}`, [`${Math.min(n1,n2)}/${d}`], `With the same denominator, the larger numerator (${bigger}) makes the bigger fraction.`);
+};
+M3.measurementTime3 = (diff) => {
+  if(diff==='basic'){
+    const hour=rnd(1,12), min=pick([5,10,15,20,25,30,35,40,45,50,55]);
+    const correct = `${hour}:${String(min).padStart(2,'0')}`;
+    const distractors = uniqueStrOptions(correct, [`${hour}:00`, `${(hour%12)+1}:${String(min).padStart(2,'0')}`, `${hour}:${String((min+5)%60).padStart(2,'0')}`], i=>`${hour}:${String((min+10+i*5)%60).padStart(2,'0')}`);
+    return mcqQ('Measurement & Time','basic', `What time is shown: ${hour} hours and ${min} minutes?`, correct, distractors, `${hour}:${String(min).padStart(2,'0')}`);
+  }
+  if(diff==='intermediate'){
+    const startHour=rnd(1,10), durationMin=pick([15,30,45,60]);
+    const endHour = startHour + Math.floor(durationMin/60);
+    const endMin = durationMin%60;
+    const correct = `${endHour}:${String(endMin).padStart(2,'0')}`;
+    const distractors = uniqueStrOptions(correct, [`${startHour}:00`, `${endHour+1}:${String(endMin).padStart(2,'0')}`, `${endHour}:${String((endMin+15)%60).padStart(2,'0')}`], i=>`${endHour+i+1}:00`);
+    return mcqQ('Measurement & Time','intermediate', `A movie starts at ${startHour}:00 and lasts ${durationMin} minutes. What time does it end?`, correct, distractors, `${startHour}:00 + ${durationMin} min = ${correct}`);
+  }
+  const side = rnd(3,20);
+  return numQ('Measurement & Time','advanced', `A square has sides of ${side}m. What is its perimeter?`, side*4, {unit:'m', explanation:`4 × ${side} = ${side*4}m`});
+};
+const MATHS3_TOPICS = [
+  {key:'addSub3digit', label:'Addition & Subtraction', gen:M3.addSub3digit},
+  {key:'multiplicationFacts3', label:'Multiplication Facts', gen:M3.multiplicationFacts3},
+  {key:'divisionFacts3', label:'Division Facts', gen:M3.divisionFacts3},
+  {key:'fractions3', label:'Fractions', gen:M3.fractions3},
+  {key:'measurementTime3', label:'Measurement & Time', gen:M3.measurementTime3},
+];
+
+/* ============================= MATHS — YEAR 4 ============================= */
+const M4 = {};
+M4.multiplication4 = (diff) => {
+  if(diff==='basic'){ const a=rnd(10,29), b=rnd(2,4); return numQ('Multiplication','basic', `${a} × ${b} = ?`, a*b, {explanation:`${a}×${b}=${a*b}`}); }
+  if(diff==='intermediate'){ const a=rnd(12,49), b=rnd(3,9); return numQ('Multiplication','intermediate', `${a} × ${b} = ?`, a*b, {explanation:`${a}×${b}=${a*b}`}); }
+  const a=rnd(11,19), b=rnd(11,19);
+  return numQ('Multiplication','advanced', `${a} × ${b} = ?`, a*b, {explanation:`${a}×${b}=${a*b}`});
+};
+M4.division4 = (diff) => {
+  if(diff==='basic'){ const b=rnd(2,5), q=rnd(2,12); return numQ('Division','basic', `${b*q} ÷ ${b} = ?`, q, {explanation:`${b*q}÷${b}=${q}`}); }
+  if(diff==='intermediate'){ const b=rnd(6,12), q=rnd(2,12); return numQ('Division','intermediate', `${b*q} ÷ ${b} = ?`, q, {explanation:`${b*q}÷${b}=${q}`}); }
+  const b=rnd(4,9), q=rnd(4,12), extra=rnd(1,b-1);
+  return numQ('Division','advanced', `${b*q+extra} ÷ ${b} = ? remainder ${extra}. What is the quotient (whole number part)?`, q, {explanation:`${b*q+extra}=${b}×${q}+${extra}`});
+};
+M4.fractionsDecimals4 = (diff) => {
+  if(diff==='basic'){
+    return mcqQ('Fractions & Decimals','basic', 'Which fraction is equivalent to 1/2?', '4/8', ['1/8','3/8','2/8'], '4/8 simplifies to 1/2.');
+  }
+  if(diff==='intermediate'){
+    const d=pick([4,5,8,10]), n1=rnd(1,d-2), n2=rnd(1,d-1-n1);
+    return numQ('Fractions & Decimals','intermediate', `${n1}/${d} + ${n2}/${d} = ?/${d}. What is the numerator of the answer?`, n1+n2, {explanation:`${n1}+${n2}=${n1+n2}, so the answer is ${n1+n2}/${d}`});
+  }
+  const tenths = rnd(1,9);
+  return numQ('Fractions & Decimals','advanced', `Write ${tenths}/10 as a decimal (e.g. 3/10 = 0.3). What is ${tenths}/10 as a decimal?`, tenths/10, {tolerance:0.01, explanation:`${tenths}/10 = 0.${tenths}`});
+};
+M4.areaPerimeter4 = (diff) => {
+  if(diff==='basic'){ const l=rnd(3,15), w=rnd(3,15); return numQ('Area & Perimeter','basic', `A rectangle is ${l}cm by ${w}cm. Find its perimeter.`, 2*(l+w), {unit:'cm', explanation:`2×(${l}+${w})=${2*(l+w)}cm`}); }
+  if(diff==='intermediate'){ const l=rnd(3,15), w=rnd(3,15); return numQ('Area & Perimeter','intermediate', `A rectangle is ${l}cm by ${w}cm. Find its area.`, l*w, {unit:'cm²', explanation:`${l}×${w}=${l*w}cm²`}); }
+  const L=rnd(8,16), W=rnd(6,14), cutL=rnd(2,4), cutW=rnd(2,4);
+  return numQ('Area & Perimeter','advanced', `An ${L}cm × ${W}cm rectangle has a ${cutL}cm × ${cutW}cm corner cut off. Find the remaining area.`, L*W-cutL*cutW, {unit:'cm²', explanation:`${L}×${W}=${L*W}, minus ${cutL}×${cutW}=${cutL*cutW}, remaining=${L*W-cutL*cutW}cm²`});
+};
+M4.timeData4 = (diff) => {
+  if(diff==='basic'){
+    const startHour=rnd(1,10), durationMin=pick([20,40,50,70,90]);
+    const totalMin = startHour*60+durationMin;
+    const endHour = Math.floor(totalMin/60)%12 || 12, endMin = totalMin%60;
+    const correct = `${endHour}:${String(endMin).padStart(2,'0')}`;
+    const distractors = uniqueStrOptions(correct, [`${startHour}:00`, `${endHour+1}:${String(endMin).padStart(2,'0')}`, `${endHour}:${String((endMin+10)%60).padStart(2,'0')}`], i=>`${endHour+i+1}:00`);
+    return mcqQ('Time & Data','basic', `A show starts at ${startHour}:00 and runs for ${durationMin} minutes. What time does it end?`, correct, distractors, `Adding ${durationMin} minutes to ${startHour}:00 gives ${correct}`);
+  }
+  if(diff==='intermediate'){
+    const vals = Array.from({length:4},()=>rnd(2,20));
+    const maxV = Math.max(...vals);
+    return numQ('Time & Data','intermediate', `A graph shows these values: ${vals.join(', ')}. What is the highest value?`, maxV, {explanation:`The highest value is ${maxV}.`});
+  }
+  const hour12 = rnd(1,11), isPM = Math.random()<0.5;
+  const hour24 = isPM ? (hour12===12?12:hour12+12) : hour12;
+  return numQ('Time & Data','advanced', `Convert ${hour12}:00 ${isPM?'PM':'AM'} to 24-hour time (just the hour, 0-23).`, hour24, {explanation:`${hour12}:00 ${isPM?'PM':'AM'} = ${hour24}:00 in 24-hour time`});
+};
+const MATHS4_TOPICS = [
+  {key:'multiplication4', label:'Multiplication', gen:M4.multiplication4},
+  {key:'division4', label:'Division', gen:M4.division4},
+  {key:'fractionsDecimals4', label:'Fractions & Decimals', gen:M4.fractionsDecimals4},
+  {key:'areaPerimeter4', label:'Area & Perimeter', gen:M4.areaPerimeter4},
+  {key:'timeData4', label:'Time & Data', gen:M4.timeData4},
+];
+
+/* ============================= MATHS — YEAR 5 ============================= */
+const M5 = {};
+M5.multiplicationDivision5 = (diff) => {
+  if(diff==='basic'){ const a=rnd(100,400), b=rnd(2,6); return numQ('Multiplication & Division','basic', `${a} × ${b} = ?`, a*b, {explanation:`${a}×${b}=${a*b}`}); }
+  if(diff==='intermediate'){ const b=rnd(3,9), q=rnd(10,50); return numQ('Multiplication & Division','intermediate', `${b*q} ÷ ${b} = ?`, q, {explanation:`${b*q}÷${b}=${q}`}); }
+  const price=rnd(3,12), qty=rnd(4,15);
+  return numQ('Multiplication & Division','advanced', `Pencils cost $${price} each. How much do ${qty} pencils cost in total?`, price*qty, {unit:'$', explanation:`${price}×${qty}=${price*qty}`});
+};
+M5.fractions5 = (diff) => {
+  if(diff==='basic'){ const d=pick([5,6,8]), n1=rnd(1,d-2), n2=rnd(1,d-1-n1); return numQ('Fractions','basic', `${n1}/${d} + ${n2}/${d} = ?/${d}. What is the numerator?`, n1+n2, {explanation:`${n1}+${n2}=${n1+n2}`}); }
+  if(diff==='intermediate'){
+    const d1=2, d2=4, n1=1, n2=rnd(1,3);
+    const commonNum = n1*(d2/d1) + n2;
+    return numQ('Fractions','intermediate', `1/2 + ${n2}/4 = ?/4. What is the numerator (convert 1/2 to quarters first)?`, commonNum, {explanation:`1/2 = 2/4, so 2/4 + ${n2}/4 = ${commonNum}/4`});
+  }
+  const whole=rnd(2,6), num=rnd(1,4), den=pick([2,3,5]);
+  return numQ('Fractions','advanced', `${whole} × ${num}/${den} = ?/${den}. What is the numerator?`, whole*num, {explanation:`${whole}×${num}=${whole*num}, so answer is ${whole*num}/${den}`});
+};
+M5.decimalsPercentages5 = (diff) => {
+  if(diff==='basic'){ const a=round1(rnd(10,90)/10), b=round1(rnd(10,90)/10); return numQ('Decimals & Percentages','basic', `${a} + ${b} = ? (1dp)`, round1(a+b), {tolerance:0.05, explanation:`${a}+${b}=${round1(a+b)}`}); }
+  if(diff==='intermediate'){ const whole=rnd(20,200), pct=pick([10,20,25,50]); return numQ('Decimals & Percentages','intermediate', `Find ${pct}% of ${whole}.`, round2(whole*pct/100), {tolerance:0.5, explanation:`${pct}% of ${whole} = ${round2(whole*pct/100)}`}); }
+  const n=rnd(1,4), d=pick([4,5,10,20]);
+  const pct = round1((n/d)*100);
+  return numQ('Decimals & Percentages','advanced', `Convert ${n}/${d} to a percentage.`, pct, {tolerance:0.5, unit:'%', explanation:`${n}/${d} × 100 = ${pct}%`});
+};
+M5.areaVolume5 = (diff) => {
+  if(diff==='basic'){ const b=rnd(4,20), h=rnd(3,15); return numQ('Area & Volume','basic', `Find the area of a triangle with base ${b}cm and height ${h}cm.`, round1(0.5*b*h), {tolerance:0.1, unit:'cm²', explanation:`½×${b}×${h}=${round1(0.5*b*h)}cm²`}); }
+  if(diff==='intermediate'){ const l=rnd(3,10), w=rnd(3,10), h=rnd(3,10); return numQ('Area & Volume','intermediate', `Find the volume of a box ${l}cm × ${w}cm × ${h}cm.`, l*w*h, {unit:'cm³', explanation:`${l}×${w}×${h}=${l*w*h}cm³`}); }
+  const L=rnd(10,20), W=rnd(8,16), b=rnd(3,Math.min(L,W)), h=rnd(3,10);
+  return numQ('Area & Volume','advanced', `A ${L}cm × ${W}cm rectangle has a triangle (base ${b}cm, height ${h}cm) attached. Find the total area.`, L*W+round1(0.5*b*h), {tolerance:0.5, unit:'cm²', explanation:`${L}×${W}=${L*W}, plus ½×${b}×${h}=${round1(0.5*b*h)}, total=${L*W+round1(0.5*b*h)}cm²`});
+};
+M5.chanceData5 = (diff) => {
+  if(diff==='basic'){ const red=rnd(1,5), blue=rnd(1,5); return numQ('Chance & Data','basic', `A bag has ${red} red balls and ${blue} blue balls. What is P(red) as a decimal (2dp)?`, round2(red/(red+blue)), {tolerance:0.01, explanation:`${red}/(${red}+${blue})=${round2(red/(red+blue))}`}); }
+  if(diff==='intermediate'){ const nums=Array.from({length:5},()=>rnd(1,20)); return numQ('Chance & Data','intermediate', `Find the mean of: ${nums.join(', ')}`, round2(nums.reduce((a,b)=>a+b,0)/5), {tolerance:0.01, explanation:`Sum÷5=${round2(nums.reduce((a,b)=>a+b,0)/5)}`}); }
+  const nums=Array.from({length:6},()=>rnd(1,30));
+  return numQ('Chance & Data','advanced', `Find the range of: ${nums.join(', ')}`, Math.max(...nums)-Math.min(...nums), {explanation:`${Math.max(...nums)}-${Math.min(...nums)}=${Math.max(...nums)-Math.min(...nums)}`});
+};
+const MATHS5_TOPICS = [
+  {key:'multiplicationDivision5', label:'Multiplication & Division', gen:M5.multiplicationDivision5},
+  {key:'fractions5', label:'Fractions', gen:M5.fractions5},
+  {key:'decimalsPercentages5', label:'Decimals & Percentages', gen:M5.decimalsPercentages5},
+  {key:'areaVolume5', label:'Area & Volume', gen:M5.areaVolume5},
+  {key:'chanceData5', label:'Chance & Data', gen:M5.chanceData5},
+];
+
+/* ============================= MATHS — YEAR 6 ============================= */
+const M6 = {};
+M6.orderOfOperations6 = (diff) => {
+  if(diff==='basic'){ const a=rnd(2,10), b=rnd(2,10), c=rnd(2,10); return numQ('Order of Operations','basic', `${a} + ${b} × ${c} = ?`, a+b*c, {explanation:`Multiply first: ${b}×${c}=${b*c}, then ${a}+${b*c}=${a+b*c}`}); }
+  if(diff==='intermediate'){ const a=rnd(2,15), b=rnd(2,10), c=rnd(2,10); return numQ('Order of Operations','intermediate', `(${a} + ${b}) × ${c} = ?`, (a+b)*c, {explanation:`${a}+${b}=${a+b}, then ×${c}=${(a+b)*c}`}); }
+  const a=rnd(10,30), b=rnd(2,8), c=rnd(2,8), d=rnd(2,10);
+  return numQ('Order of Operations','advanced', `${a} - ${b} × ${c} + ${d} = ?`, a-b*c+d, {explanation:`${b}×${c}=${b*c}, then ${a}-${b*c}+${d}=${a-b*c+d}`});
+};
+M6.fdp6 = (diff) => {
+  if(diff==='basic'){ const n=rnd(1,9); return numQ('Fractions, Decimals & %','basic', `Convert ${n}/10 to a decimal.`, n/10, {tolerance:0.01, explanation:`${n}/10=0.${n}`}); }
+  if(diff==='intermediate'){ const n=rnd(1,99); return numQ('Fractions, Decimals & %','intermediate', `Convert 0.${String(n).padStart(2,'0')} to a percentage.`, n, {tolerance:0.5, unit:'%', explanation:`0.${String(n).padStart(2,'0')} = ${n}%`}); }
+  const whole=rnd(40,300), pct=pick([15,35,45,65,85]);
+  return numQ('Fractions, Decimals & %','advanced', `Find ${pct}% of ${whole}.`, round2(whole*pct/100), {tolerance:1, explanation:`${pct}% of ${whole} = ${round2(whole*pct/100)}`});
+};
+M6.ratioRate6 = (diff) => {
+  if(diff==='basic'){
+    const k=rnd(2,9); let c1=rnd(1,6), c2=rnd(1,6); while(c2===c1) c2=rnd(1,6);
+    const a=c1*k, b=c2*k, g=gcdOf(a,b);
+    const correct = `${a/g}:${b/g}`;
+    const distractors = uniqueStrOptions(correct, [`${b/g}:${a/g}`,`${a}:${b}`,`${a/g+1}:${b/g}`], i=>`${a/g+i+1}:${b/g}`);
+    return mcqQ('Ratio & Rate','basic', `Simplify the ratio ${a}:${b}`, correct, distractors, `Divide by ${g}: ${a/g}:${b/g}`);
+  }
+  if(diff==='intermediate'){
+    const price=rnd(200,900)/100, units=pick([4,5,8,10]);
+    return numQ('Ratio & Rate','intermediate', `A pack of ${units} costs $${price.toFixed(2)}. Find the price per unit (2dp).`, round2(price/units), {tolerance:0.01, unit:'$', explanation:`$${price.toFixed(2)}÷${units}=$${round2(price/units)}`});
+  }
+  const total=rnd(20,100), p1=rnd(1,4), p2=rnd(1,4);
+  const parts=p1+p2;
+  const share = Math.round(total*p1/parts);
+  return numQ('Ratio & Rate','advanced', `$${total} is shared in the ratio ${p1}:${p2}. Find the larger share (rounded).`, Math.max(share, total-share), {tolerance:1, unit:'$', explanation:`Each part≈$${round2(total/parts)}, larger share = ${Math.max(p1,p2)} parts`});
+};
+M6.areaVolume6 = (diff) => {
+  if(diff==='basic'){ const L=rnd(5,15), W=rnd(4,12); return numQ('Area & Volume','basic', `Find the area of a rectangle ${L}m × ${W}m.`, L*W, {unit:'m²', explanation:`${L}×${W}=${L*W}m²`}); }
+  if(diff==='intermediate'){ const l=rnd(3,10), w=rnd(3,10), h=rnd(3,10); return numQ('Area & Volume','intermediate', `Find the volume of a box ${l}m × ${w}m × ${h}m.`, l*w*h, {unit:'m³', explanation:`${l}×${w}×${h}=${l*w*h}m³`}); }
+  const l=rnd(3,8), w=rnd(3,8), h=rnd(3,8);
+  const sa = 2*(l*w+l*h+w*h);
+  return numQ('Area & Volume','advanced', `Find the surface area of a box ${l}cm × ${w}cm × ${h}cm.`, sa, {unit:'cm²', explanation:`2×(${l}×${w}+${l}×${h}+${w}×${h})=${sa}cm²`});
+};
+M6.anglesStatistics6 = (diff) => {
+  if(diff==='basic'){
+    const angle = pick([30,45,60,90,120,150]);
+    const type = angle<90 ? 'Acute' : (angle===90 ? 'Right' : 'Obtuse');
+    return mcqQ('Angles & Statistics','basic', `A ${angle}° angle is what type of angle?`, type, ['Acute','Right','Obtuse'].filter(t=>t!==type), `${angle}° is ${type.toLowerCase()} (${angle<90?'less than 90°':angle===90?'exactly 90°':'between 90° and 180°'}).`);
+  }
+  if(diff==='intermediate'){
+    const a=rnd(30,150);
+    return numQ('Angles & Statistics','intermediate', `Two angles on a straight line are ${a}° and x°. Find x.`, 180-a, {explanation:`180-${a}=${180-a}`});
+  }
+  const nums=Array.from({length:7},()=>rnd(5,50)).sort((a,b)=>a-b);
+  return numQ('Angles & Statistics','advanced', `Find the median of: ${nums.join(', ')}`, nums[3], {explanation:`Sorted, the middle value is ${nums[3]}`});
+};
+const MATHS6_TOPICS = [
+  {key:'orderOfOperations6', label:'Order of Operations', gen:M6.orderOfOperations6},
+  {key:'fdp6', label:'Fractions, Decimals & %', gen:M6.fdp6},
+  {key:'ratioRate6', label:'Ratio & Rate', gen:M6.ratioRate6},
+  {key:'areaVolume6', label:'Area & Volume', gen:M6.areaVolume6},
+  {key:'anglesStatistics6', label:'Angles & Statistics', gen:M6.anglesStatistics6},
+];
+
+/* ============================= ENGLISH DATA ENGINE (shared, mirrors Test Bench) ============================= */
+const usedBank = {};
+function pickFromBank(bankKey, arr){
+  if(!usedBank[bankKey]) usedBank[bankKey]=new Set();
+  const used = usedBank[bankKey];
+  let available = arr.map((_,i)=>i).filter(i=>!used.has(i));
+  if(available.length===0){ used.clear(); available = arr.map((_,i)=>i); }
+  const idx = pick(available);
+  used.add(idx);
+  return arr[idx];
+}
+
+/* --- Kindergarten: Letter Sounds & Phonics --- */
+const PHONICS_K = [
+  {letter:'A', sound:'a as in apple', word:'apple'},
+  {letter:'B', sound:'b as in ball', word:'ball'},
+  {letter:'C', sound:'c as in cat', word:'cat'},
+  {letter:'D', sound:'d as in dog', word:'dog'},
+  {letter:'F', sound:'f as in fish', word:'fish'},
+  {letter:'G', sound:'g as in goat', word:'goat'},
+  {letter:'H', sound:'h as in hat', word:'hat'},
+  {letter:'J', sound:'j as in jam', word:'jam'},
+  {letter:'M', sound:'m as in map', word:'map'},
+  {letter:'P', sound:'p as in pig', word:'pig'},
+  {letter:'S', sound:'s as in sun', word:'sun'},
+  {letter:'T', sound:'t as in top', word:'top'},
+];
+function genPhonicsK(diff){
+  const item = pickFromBank('phonicsK_'+diff, PHONICS_K);
+  const distractors = shuffle(PHONICS_K.filter(p=>p.letter!==item.letter)).slice(0,3).map(p=>p.letter);
+  return mcqQ('Letter Sounds & Phonics', diff, `Which letter makes the sound at the start of "${item.word}"?`, item.letter, distractors, `"${item.word}" starts with the letter ${item.letter}.`);
+}
+
+/* --- Sight words (Kindergarten & Year 1) --- */
+const SIGHTWORDS_K = ['the','a','is','it','I','see','can','my','you','go','up','and','to','me','we'];
+const SIGHTWORDS_1 = ['said','was','they','are','have','like','look','come','some','were','what','when','there','out','all'];
+function genSightWords(diff, bank){
+  const word = pickFromBank('sight_'+diff+'_'+bank.join(''), bank);
+  const distractors = shuffle(bank.filter(w=>w!==word)).slice(0,3);
+  return mcqQ('Sight Words', diff, `Which word is: "${word}"?`, word, distractors, `The word is "${word}".`);
+}
+
+/* --- Simple comprehension (very short passages, K-1) --- */
+const SIMPLE_PASSAGES = [
+  {text:'Tom has a big red ball. He likes to kick it in the park.', q:'What colour is the ball?', c:'Red', d:['Blue','Green','Yellow']},
+  {text:'The cat sat on the mat. It was warm in the sun.', q:'Where did the cat sit?', c:'On the mat', d:['On the bed','On the chair','On the floor']},
+  {text:'Mum baked a cake for my birthday. It had blue icing.', q:'What did Mum bake?', c:'A cake', d:['Cookies','Bread','Pizza']},
+  {text:'Sam ran fast to catch the bus. He made it just in time!', q:'What did Sam catch?', c:'The bus', d:['A ball','A train','A fish']},
+  {text:'The little duck swam in the pond with its mother.', q:'Who was the duck swimming with?', c:'Its mother', d:['Its friend','A fish','A dog']},
+  {text:'It was raining, so Ana wore her yellow raincoat to school.', q:'What did Ana wear?', c:'A yellow raincoat', d:['A red hat','A blue jacket','Sunglasses']},
+  {text:'The dog buried its bone in the garden and then took a nap.', q:'What did the dog do with its bone?', c:'Buried it in the garden', d:['Ate it','Gave it away','Lost it']},
+  {text:'Grandpa read a story about a brave knight before bedtime.', q:'What was the story about?', c:'A brave knight', d:['A scary monster','A funny clown','A fast car']},
+];
+function genSimpleComprehension(diff){
+  const item = pickFromBank('simplecomp_'+diff, SIMPLE_PASSAGES);
+  return mcqQ('Reading Comprehension', diff, `${item.text}\n\n${item.q}`, item.c, item.d, `From the story: ${item.c}.`);
+}
+
+/* --- Phonics blends (Year 1) --- */
+const BLENDS_1 = [
+  {word:'stop', blend:'st'}, {word:'frog', blend:'fr'}, {word:'blue', blend:'bl'}, {word:'clap', blend:'cl'},
+  {word:'drum', blend:'dr'}, {word:'grow', blend:'gr'}, {word:'play', blend:'pl'}, {word:'swim', blend:'sw'},
+  {word:'tree', blend:'tr'}, {word:'snow', blend:'sn'}, {word:'flag', blend:'fl'}, {word:'crab', blend:'cr'},
+];
+function genBlends1(diff){
+  const item = pickFromBank('blends1_'+diff, BLENDS_1);
+  const distractors = shuffle(BLENDS_1.filter(b=>b.blend!==item.blend)).slice(0,3).map(b=>b.blend);
+  return mcqQ('Phonics & Blends', diff, `What two letters start the word "${item.word}"?`, item.blend, distractors, `"${item.word}" starts with the blend "${item.blend}".`);
+}
+
+/* --- Simple sentences / grammar (Year 1) --- */
+const SIMPLE_SENTENCE_BANK = [
+  {s:'the dog ran fast', fix:'The dog ran fast.', issue:'capital letter and full stop'},
+  {s:'i like to read books', fix:'I like to read books.', issue:'capital letter'},
+  {s:'She has a red bike', fix:'She has a red bike.', issue:'nothing — already correct'},
+  {s:'we went to the park today', fix:'We went to the park today.', issue:'capital letter and full stop'},
+];
+function genSimpleSentences1(diff){
+  const item = pick(SIMPLE_SENTENCE_BANK);
+  return mcqQ('Simple Sentences', diff, `Which is written correctly?`, item.fix, shuffle([item.s, item.s.toUpperCase(), item.fix.slice(0,-1)]).slice(0,3), `The correct sentence is: "${item.fix}"`);
+}
+
+/* --- Spelling (Year 2-6), tiered word banks --- */
+const SPELL_Y2 = [
+  {c:'because', w:['becuase','becuz','beacause']},
+  {c:'friend', w:['freind','frend','friand']},
+  {c:'people', w:['peple','poeple','peaple']},
+  {c:'little', w:['littel','litle','lital']},
+  {c:'again', w:['agin','agen','aggain']},
+  {c:'water', w:['watter','wader','waterr']},
+  {c:'their', w:['thier','there','ther']},
+  {c:'happy', w:['happie','hapy','happpy']},
+  {c:'school', w:['skool','schol','shcool']},
+  {c:'brother', w:['bruther','brothor','brothar']},
+];
+const SPELL_Y3 = [
+  {c:'beautiful', w:['beutiful','beautifull','beatiful']},
+  {c:'different', w:['diferent','differant','differnt']},
+  {c:'favourite', w:['favorit','favourit','favroute']},
+  {c:'because', w:['becuase','becuz','beacause']},
+  {c:'important', w:['importent','impotant','improtant']},
+  {c:'library', w:['libary','librery','libarary']},
+  {c:'answer', w:['anwser','ansewr','anser']},
+  {c:'often', w:['offen','oftin','offten']},
+  {c:'special', w:['speical','specail','speciel']},
+  {c:'sentence', w:['sentance','sentense','centence']},
+];
+const SPELL_Y4 = [
+  {c:'necessary', w:['neccessary','necesary','neccesary']},
+  {c:'separate', w:['seperate','separete','seperete']},
+  {c:'definitely', w:['definately','definatly','deffinitely']},
+  {c:'believe', w:['beleive','belive','beleve']},
+  {c:'immediately', w:['imediately','immediatly','immedietely']},
+  {c:'disappear', w:['dissapear','disapear','dissappear']},
+  {c:'government', w:['goverment','governmant','governement']},
+  {c:'February', w:['Febuary','Feburary','Februrary']},
+  {c:'restaurant', w:['restaraunt','resteraunt','restrant']},
+  {c:'vegetable', w:['vegtable','vegetible','vegatable']},
+];
+const SPELL_Y5 = [
+  {c:'embarrass', w:['embarass','embarras','emberrass']},
+  {c:'occurred', w:['occured','ocurred','occureed']},
+  {c:'independent', w:['independant','independint','independentt']},
+  {c:'maintenance', w:['maintainance','maintenence','maintainence']},
+  {c:'existence', w:['existance','existense','existanse']},
+  {c:'mischief', w:['mischeif','mischif','mischeaf']},
+  {c:'grammar', w:['grammer','gramar','grammur']},
+  {c:'guarantee', w:['garantee','guarentee','gaurantee']},
+  {c:'similar', w:['similer','simmilar','similiar']},
+  {c:'business', w:['buisness','busness','bussiness']},
+];
+const SPELL_Y6 = [
+  {c:'accommodate', w:['accomodate','acommodate','accommadate']},
+  {c:'conscientious', w:['consciencious','conscientous','conscienscious']},
+  {c:'occurrence', w:['occurence','occurrance','ocurrence']},
+  {c:'privilege', w:['priviledge','privelege','privilage']},
+  {c:'rhythm', w:['rythm','rhythem','rhytm']},
+  {c:'questionnaire', w:['questionaire','questionnare','questionnairre']},
+  {c:'unnecessary', w:['unnecesary','unneccessary','unecessary']},
+  {c:'entrepreneur', w:['entreprenuer','entreprenur','entrepenuer']},
+  {c:'pronunciation', w:['pronounciation','pronunciasion','pronunciacion']},
+  {c:'liaison', w:['liason','liaision','liaisen']},
+];
+const SPELL_BANK_BY_YEAR = { '2':SPELL_Y2, '3':SPELL_Y3, '4':SPELL_Y4, '5':SPELL_Y5, '6':SPELL_Y6 };
+function genSpellingKids(diff, year){
+  const bank = SPELL_BANK_BY_YEAR[year] || SPELL_Y3;
+  const item = pickFromBank('spellK_'+year+'_'+diff, bank);
+  return mcqQ('Spelling', diff, 'Which spelling is correct?', item.c, item.w, `The correct spelling is "${item.c}".`);
+}
+
+/* --- Vocabulary (Year 2-6), tiered --- */
+const VOCAB_Y2 = [
+  {w:'happy', c:'feeling good or pleased', d:['feeling sad','feeling tired','feeling scared']},
+  {w:'big', c:'large in size', d:['small in size','fast moving','very quiet']},
+  {w:'shout', c:'to say something loudly', d:['to whisper','to sleep','to draw']},
+  {w:'quick', c:'moving fast', d:['moving slowly','staying still','feeling cold']},
+  {w:'brave', c:'not afraid of danger', d:['very scared','extremely tired','feeling shy']},
+  {w:'gentle', c:'soft and kind', d:['rough and loud','very fast','extremely angry']},
+];
+const VOCAB_Y3 = [
+  {w:'enormous', c:'extremely large', d:['very small','quite quiet','slightly late']},
+  {w:'furious', c:'extremely angry', d:['very tired','extremely happy','confused']},
+  {w:'ancient', c:'very old', d:['very fast','brand new','colourful']},
+  {w:'generous', c:'willing to give freely', d:['unwilling to share','very shy','easily annoyed']},
+  {w:'cautious', c:'careful to avoid danger', d:['reckless and bold','loud and proud','forgetful']},
+  {w:'exhausted', c:'extremely tired', d:['wide awake','very excited','slightly hungry']},
+];
+const VOCAB_Y4 = [
+  {w:'reluctant', c:'unwilling to do something', d:['eager to help','very confident','completely certain']},
+  {w:'curious', c:'eager to learn or know something', d:['completely uninterested','very tired','extremely angry']},
+  {w:'clumsy', c:'awkward in movement', d:['graceful and elegant','very intelligent','extremely calm']},
+  {w:'peculiar', c:'strange or unusual', d:['completely normal','very popular','extremely fast']},
+  {w:'stubborn', c:'refusing to change one\u2019s mind', d:['easily persuaded','very forgetful','extremely generous']},
+  {w:'delighted', c:'very pleased', d:['very upset','completely bored','extremely tired']},
+];
+const VOCAB_Y5 = [
+  {w:'diligent', c:'showing careful and persistent effort', d:['lazy and careless','loud and boastful','forgetful and vague']},
+  {w:'tedious', c:'boring and tiresome', d:['thrilling and exciting','short and simple','loud and chaotic']},
+  {w:'apprehensive', c:'anxious about the future', d:['completely relaxed','very excited','fully confident']},
+  {w:'candid', c:'truthful and straightforward', d:['secretive and vague','overly formal','easily confused']},
+  {w:'benevolent', c:'kind and generous', d:['cruel and selfish','loud and rude','nervous and shy']},
+  {w:'contemplate', c:'to think about something deeply', d:['to ignore completely','to argue loudly','to forget instantly']},
+];
+const VOCAB_Y6 = [
+  {w:'ambiguous', c:'open to more than one interpretation', d:['perfectly clear','very loud','poorly written']},
+  {w:'meticulous', c:'showing great attention to detail', d:['careless and rushed','very generous','extremely fast']},
+  {w:'resilient', c:'able to recover quickly from difficulties', d:['easily broken','extremely stubborn','very talkative']},
+  {w:'inevitable', c:'certain to happen', d:['impossible to occur','very unlikely','completely random']},
+  {w:'ubiquitous', c:'present everywhere', d:['extremely rare','hidden from view','temporary']},
+  {w:'pragmatic', c:'dealing with things sensibly and realistically', d:['idealistic and dreamy','emotional and dramatic','careless and lazy']},
+];
+const VOCAB_BANK_BY_YEAR = { '2':VOCAB_Y2, '3':VOCAB_Y3, '4':VOCAB_Y4, '5':VOCAB_Y5, '6':VOCAB_Y6 };
+function genVocabKids(diff, year){
+  const bank = VOCAB_BANK_BY_YEAR[year] || VOCAB_Y3;
+  const item = pickFromBank('vocabK_'+year+'_'+diff, bank);
+  return mcqQ('Vocabulary', diff, `What does "${item.w}" mean?`, item.c, item.d, `"${item.w}" means: ${item.c}.`);
+}
+
+/* --- Grammar (templated, Year 2-6) — reuses word-bank + sentence-template approach --- */
+const KIDS_GRAMMAR_WORDS = {
+  noun: ['dog','cat','ball','tree','house','bird','car','book','garden','fish','boy','girl','teacher','friend','park'],
+  verb_past: ['ran','jumped','laughed','smiled','walked','played','shouted','skipped','danced','fell','climbed','hid','waved','cried','flew'],
+  adjective: ['happy','tiny','fast','loud','shiny','brave','silly','gentle','messy','bright','quiet','clever','friendly','sleepy','colourful'],
+  adverb: ['quickly','slowly','loudly','quietly','happily','carefully','suddenly','gently','bravely','sleepily'],
+  pronoun: ['she','he','they','we','it'],
+  preposition: ['under','over','beside','behind','near'],
+};
+const KIDS_POS_LABELS = { noun:'Noun', verb_past:'Verb', adjective:'Adjective', adverb:'Adverb', pronoun:'Pronoun', preposition:'Preposition' };
+const KIDS_POS_OPTIONS = ['Noun','Verb','Adjective','Adverb','Pronoun','Preposition'];
+
+const KIDS_GRAMMAR_TEMPLATES = {
+  basic: [
+    ['The ',{t:'adjective'},' ',{t:'noun'},' ',{t:'verb_past'},'.'],
+    ['A ',{t:'noun'},' ',{t:'verb_past'},' ',{t:'adverb'},'.'],
+  ],
+  intermediate: [
+    ['The ',{t:'adjective'},' ',{t:'noun'},' ',{t:'verb_past'},' ',{t:'adverb'},'.'],
+    [{t:'pronoun',cap:true},' ',{t:'verb_past'},' ',{t:'preposition'},' the ',{t:'noun'},'.'],
+  ],
+  advanced: [
+    ['The ',{t:'noun'},' ',{t:'verb_past'},' ',{t:'adverb'},' ',{t:'preposition'},' the ',{t:'adjective'},' ',{t:'noun'},'.'],
+    [{t:'pronoun',cap:true},' ',{t:'verb_past'},' ',{t:'preposition'},' the ',{t:'noun'},', looking ',{t:'adjective'},'.'],
+  ]
+};
+function fillKidsGrammarTemplate(tokens){
+  const usedByType = {};
+  return tokens.map(tok=>{
+    if(typeof tok==='string') return {text:tok, isSlot:false};
+    const bank = KIDS_GRAMMAR_WORDS[tok.t];
+    let word, tries=0;
+    do { word = pick(bank); tries++; } while((usedByType[tok.t]||[]).includes(word) && tries<12);
+    usedByType[tok.t] = (usedByType[tok.t]||[]).concat([word]);
+    if(tok.cap) word = word.charAt(0).toUpperCase()+word.slice(1);
+    return {text:word, isSlot:true, type:tok.t};
+  });
+}
+function genGrammarKids(diff){
+  const templates = KIDS_GRAMMAR_TEMPLATES[diff] || KIDS_GRAMMAR_TEMPLATES.basic;
+  const tokens = pick(templates);
+  const filled = fillKidsGrammarTemplate(tokens);
+  const slotIdx = filled.map((f,i)=>f.isSlot?i:null).filter(i=>i!==null);
+  const targetIdx = pick(slotIdx);
+  const targetWord = filled[targetIdx].text;
+  const correctPOS = KIDS_POS_LABELS[filled[targetIdx].type];
+  const sentence = filled.map(f=>f.text).join('');
+  const distractors = shuffle(KIDS_POS_OPTIONS.filter(o=>o!==correctPOS)).slice(0,3);
+  return mcqQ('Grammar', diff, `In the sentence: "${sentence}"\nWhat part of speech is "${targetWord}"?`, correctPOS, distractors, `"${targetWord}" is a ${correctPOS.toLowerCase()} in this sentence.`);
+}
+
+/* --- Reading comprehension passages (Year 2-6) --- */
+const PASSAGES_Y2 = [
+  {title:'The Lost Puppy', text:"Mia found a small puppy near the school gate. It looked cold and hungry. She gave it some of her lunch and carried it home. Her mum helped her find the puppy's owner, who lived just two streets away. The owner was so happy to have his puppy back that he thanked Mia with a big box of dog treats to share.",
+   qs:[
+    {q:'Where did Mia find the puppy?', c:'Near the school gate', d:['In her backyard','At the park','At the shops'], diff:'basic'},
+    {q:'What did Mia give the puppy?', c:'Some of her lunch', d:['A new collar','A toy','Water only'], diff:'basic'},
+    {q:'How did Mia find the owner?', c:'Her mum helped her', d:['She called the police','She put up posters','She kept the puppy'], diff:'intermediate'},
+    {q:'How did the owner thank Mia?', c:'With a box of dog treats', d:['With money','With a new puppy','With a letter'], diff:'advanced'},
+   ]},
+  {title:'The Class Garden', text:"Year 2 planted a vegetable garden behind the classroom. Every morning, two students watered the plants and pulled out weeds. After eight weeks, the tomatoes turned bright red and the carrots were ready to pull from the soil. The whole class enjoyed a salad made from their very own vegetables.",
+   qs:[
+    {q:'What did Year 2 plant?', c:'A vegetable garden', d:['Flowers','Trees','Grass'], diff:'basic'},
+    {q:'How many students watered the plants each morning?', c:'Two', d:['Five','One','Ten'], diff:'basic'},
+    {q:'How long did it take for the tomatoes to turn red?', c:'Eight weeks', d:['One week','One year','Two days'], diff:'intermediate'},
+    {q:'What did the class make with their vegetables?', c:'A salad', d:['Soup','A pie','Juice'], diff:'advanced'},
+   ]},
+];
+const PASSAGES_Y3 = [
+  {title:'The School Sports Day', text:"Every year, Hillview Primary holds a sports day in November. Students are placed into four coloured teams: red, blue, green and yellow. This year, the yellow team won the most points thanks to a strong finish in the relay race. Even though her team came last, Priya said she still had a great day because she tried her best in every event.",
+   qs:[
+    {q:'When is the sports day held?', c:'In November', d:['In January','In June','In December'], diff:'basic'},
+    {q:'How many coloured teams are there?', c:'Four', d:['Two','Six','Three'], diff:'basic'},
+    {q:'Which team won the most points this year?', c:'Yellow', d:['Red','Blue','Green'], diff:'intermediate'},
+    {q:'What does Priya\u2019s comment suggest about her attitude?', c:'She values effort over winning', d:['She is upset about losing','She thinks the day was unfair','She doesn\u2019t enjoy sports day'], diff:'advanced'},
+   ]},
+  {title:'Recycling at Home', text:"The Nguyen family decided to start recycling more carefully at home. They set up three separate bins: one for paper, one for plastic, and one for food scraps that could be composted in the garden. Within a month, the amount of rubbish they threw away had dropped by almost half, and their garden compost helped their vegetable patch grow better than ever.",
+   qs:[
+    {q:'How many bins did the family set up?', c:'Three', d:['Two','Four','Five'], diff:'basic'},
+    {q:'What was one bin used for?', c:'Food scraps for composting', d:['Glass bottles only','Old clothes','Batteries'], diff:'basic'},
+    {q:'What happened to their rubbish after a month?', c:'It dropped by almost half', d:['It doubled','It stayed the same','It disappeared completely'], diff:'intermediate'},
+    {q:'What can we infer about composting from this passage?', c:'It can help a garden grow better', d:['It has no effect on gardens','It makes gardens grow worse','It is only useful for paper'], diff:'advanced'},
+   ]},
+];
+const PASSAGES_Y4 = [
+  {title:'The Time Capsule', text:"To celebrate the school's fiftieth anniversary, students buried a time capsule in the courtyard. Inside were letters to the future, a class photo, a newspaper from that week, and a list of everyone's favourite songs. The capsule is set to be dug up in twenty-five years, when the current students will be adults with families of their own. Some students wondered whether the school would even look the same by then.",
+   qs:[
+    {q:'What event was the school celebrating?', c:'Its fiftieth anniversary', d:['A sports victory','A new building opening','The end of the school year'], diff:'basic'},
+    {q:'Where was the time capsule buried?', c:'In the courtyard', d:['Under the library','In the classroom','Behind the gym'], diff:'basic'},
+    {q:'In how many years will the capsule be dug up?', c:'Twenty-five', d:['Five','Fifty','Ten'], diff:'intermediate'},
+    {q:'What does the students\u2019 wondering about the school suggest?', c:'They are curious about how much things might change over time', d:['They think the school will definitely close','They are certain nothing will change','They do not care about the future'], diff:'advanced'},
+   ]},
+  {title:'Migration of Monarch Butterflies', text:"Every autumn, millions of monarch butterflies travel up to 4,000 kilometres from Canada and the United States to warmer forests in Mexico. No single butterfly completes the whole journey — it can take three or four generations to finish the migration and return home the following year. Scientists still don't fully understand how such a small creature can navigate such an enormous distance so precisely.",
+   qs:[
+    {q:'How far can monarch butterflies travel?', c:'Up to 4,000 kilometres', d:['About 400 kilometres','Around 40 kilometres','Over 40,000 kilometres'], diff:'basic'},
+    {q:'Where do the butterflies migrate to?', c:'Forests in Mexico', d:['Deserts in Australia','Mountains in Canada','Islands in the Pacific'], diff:'basic'},
+    {q:'How many generations does it take to complete the migration?', c:'Three or four', d:['Just one','Ten or more','Exactly two'], diff:'intermediate'},
+    {q:'What does the passage suggest scientists find remarkable?', c:'How precisely such small creatures can navigate such a huge distance', d:['How slowly butterflies fly','How butterflies avoid Mexico','How butterflies are the fastest insects'], diff:'advanced'},
+   ]},
+];
+const PASSAGES_Y5 = [
+  {title:'The Robotics Competition', text:"After six months of after-school meetings, the robotics club finally travelled to the state finals. Their robot, nicknamed \"Sparky,\" had been redesigned four times after early testing revealed its arm couldn't lift objects heavier than 200 grams. The final version could lift up to 800 grams — enough to complete every challenge in the competition. Although the team placed third overall, their coach reminded them that the real achievement was how much they had learned from each failed test along the way.",
+   qs:[
+    {q:'How many months did the club prepare?', c:'Six months', d:['Two months','One year','Three months'], diff:'basic'},
+    {q:'What was the robot\u2019s nickname?', c:'Sparky', d:['Robo','Ace','Max'], diff:'basic'},
+    {q:'How many times was the robot redesigned?', c:'Four times', d:['Once','Ten times','Never'], diff:'intermediate'},
+    {q:'What point is the coach making at the end of the passage?', c:'Learning from failure matters more than the final placing', d:['Only winning first place counts as success','The team should have given up earlier','Redesigning the robot was a waste of time'], diff:'advanced'},
+   ]},
+];
+const PASSAGES_Y6 = [
+  {title:'The Last Bookshop in Town', text:"When the town's last independent bookshop announced it might close, something unexpected happened: dozens of residents who hadn't set foot inside in years suddenly began showing up, eager to buy books they said they'd \"always meant to read.\" The owner, Mrs. Alvarez, later admitted she found this both heartening and a little bittersweet — she wondered whether the shop's survival had become more about nostalgia for the idea of a bookshop than genuine, everyday support for one. Still, the extra sales were enough to keep the doors open for at least another year.",
+   qs:[
+    {q:'What did the bookshop owner announce?', c:'The shop might close', d:['The shop was expanding','The shop had new owners','The shop was moving locations'], diff:'basic'},
+    {q:'How did residents respond to the announcement?', c:'Many started visiting and buying books again', d:['They ignored the news completely','They protested against the shop','They asked for the shop to close sooner'], diff:'basic'},
+    {q:'What does "heartening and a little bittersweet" suggest about Mrs. Alvarez\u2019s feelings?', c:'She felt both moved and conflicted about the reason for the support', d:['She felt completely overjoyed with no reservations','She felt angry at the community','She felt nothing about the situation'], diff:'intermediate'},
+    {q:'What deeper concern does Mrs. Alvarez raise about the shop\u2019s renewed popularity?', c:'That people may value the idea of the shop more than actually supporting it regularly', d:['That the shop was never actually popular','That she wants the shop to close anyway','That the new customers were rude'], diff:'advanced'},
+   ]},
+];
+const PASSAGES_BY_YEAR_KIDS = { '2':PASSAGES_Y2, '3':PASSAGES_Y3, '4':PASSAGES_Y4, '5':PASSAGES_Y5, '6':PASSAGES_Y6 };
+function genComprehensionKids(diff, year){
+  const passages = PASSAGES_BY_YEAR_KIDS[year] || PASSAGES_Y3;
+  const key = 'compK_'+year+'_'+diff;
+  const pool = [];
+  passages.forEach((p,pi)=> p.qs.forEach((q,qi)=>{ if(q.diff===diff) pool.push({p,q}); }));
+  const chosen = pickFromBank(key, pool);
+  const prompt = `Passage: "${chosen.p.title}"\n\n${chosen.p.text}\n\nQuestion: ${chosen.q.q}`;
+  return mcqQ('Reading Comprehension', diff, prompt, chosen.q.c, chosen.q.d, `From "${chosen.p.title}": ${chosen.q.c}`);
+}
+
+/* --- Figurative Language (Year 5-6) --- */
+const FIG_KIDS_BANK = {
+  basic: [
+    {s:'The classroom was a zoo.', d:'Metaphor'},
+    {s:'Her smile was as bright as the sun.', d:'Simile'},
+    {s:'The wind whispered through the trees.', d:'Personification'},
+    {s:'He is as strong as an ox.', d:'Simile'},
+  ],
+  intermediate: [
+    {s:'I\u2019ve told you a million times to clean your room.', d:'Hyperbole'},
+    {s:'The stars danced playfully in the moonlit sky.', d:'Personification'},
+    {s:'Time is a thief that steals our youth.', d:'Metaphor'},
+    {s:'I\u2019m so hungry I could eat a horse.', d:'Hyperbole'},
+  ],
+  advanced: [
+    {s:'The old house groaned under the weight of years.', d:'Personification'},
+    {s:'His words cut deeper than any blade could reach.', d:'Metaphor'},
+    {s:'She was drowning in a sea of paperwork.', d:'Metaphor'},
+    {s:'Her ambition burned brighter than a thousand suns.', d:'Hyperbole'},
+  ]
+};
+const FIG_KIDS_OPTIONS = ['Metaphor','Simile','Personification','Hyperbole'];
+function genFigurativeKids(diff){
+  const item = pickFromBank('figK_'+diff, FIG_KIDS_BANK[diff]);
+  const distractors = FIG_KIDS_OPTIONS.filter(o=>o!==item.d);
+  return mcqQ('Figurative Language', diff, `Identify the figurative language technique: "${item.s}"`, item.d, distractors, `This is an example of ${item.d.toLowerCase()}.`);
+}
+
+/* --- Spelling Bee word banks (Year 2-6 English warm-up) --- */
+const SPELLBEE_WORDS = {
+  basic: [
+    {w:'because', def:'for the reason that; explains why'},
+    {w:'friend', def:'someone you like and enjoy spending time with'},
+    {w:'people', def:'more than one person'},
+    {w:'little', def:'small in size'},
+    {w:'again', def:'one more time'},
+    {w:'water', def:'the clear liquid we drink'},
+    {w:'happy', def:'feeling good and cheerful'},
+    {w:'school', def:'a place where children go to learn'},
+    {w:'brother', def:'a boy who has the same parents as you'},
+    {w:'sister', def:'a girl who has the same parents as you'},
+    {w:'laugh', def:'to make a happy sound when something is funny'},
+    {w:'said', def:'the past form of "say"'},
+    {w:'done', def:'finished'},
+    {w:'they', def:'a word for more than one person'},
+    {w:'were', def:'the past form of "are"'},
+    {w:'have', def:'to own or hold something'},
+    {w:'some', def:'a certain amount, not all'},
+    {w:'come', def:'to move toward a place'},
+    {w:'give', def:'to hand something to someone'},
+    {w:'live', def:'to have your home somewhere'},
+    {w:'love', def:'to care about someone or something very much'},
+    {w:'one', def:'the number 1'},
+    {w:'once', def:'one time'},
+    {w:'always', def:'every time, without exception'},
+    {w:'every', def:'each one'},
+    {w:'everyone', def:'all the people'},
+    {w:'who', def:'which person'},
+    {w:'whose', def:'belonging to which person'},
+    {w:'been', def:'a past form of "be"'},
+    {w:'something', def:'a thing that is not named'},
+  ],
+  intermediate: [
+    {w:'beautiful', def:'very pretty to look at'},
+    {w:'different', def:'not the same'},
+    {w:'favourite', def:'liked the most'},
+    {w:'important', def:'really matters'},
+    {w:'library', def:'a place with lots of books to borrow'},
+    {w:'answer', def:'a reply to a question'},
+    {w:'often', def:'happening many times'},
+    {w:'special', def:'not ordinary; extra good'},
+    {w:'sentence', def:'a group of words that makes a complete thought'},
+    {w:'remember', def:'to keep something in your memory'},
+    {w:'probably', def:'most likely'},
+    {w:'through', def:'from one side to the other'},
+    {w:'though', def:'even so; but'},
+    {w:'although', def:'even though'},
+    {w:'thought', def:'an idea in your mind'},
+    {w:'beginning', def:'the start of something'},
+    {w:'disappear', def:'to go out of sight'},
+    {w:'experience', def:'something that happens to you that you learn from'},
+    {w:'separate', def:'to keep apart'},
+    {w:'February', def:'the second month of the year'},
+    {w:'definitely', def:'for sure, without doubt'},
+    {w:'believe', def:'to think something is true'},
+    {w:'immediately', def:'right away'},
+    {w:'recognise', def:'to know something because you\u2019ve seen it before'},
+    {w:'government', def:'the group of people who run a country'},
+    {w:'restaurant', def:'a place where you go to eat a meal'},
+    {w:'vegetable', def:'a plant food like carrots or peas'},
+    {w:'neighbour', def:'a person who lives near you'},
+    {w:'guarantee', def:'a promise that something will happen'},
+    {w:'calendar', def:'a chart that shows the days and months'},
+  ],
+  advanced: [
+    {w:'necessary', def:'needed; must have'},
+    {w:'embarrass', def:'to make someone feel shy or awkward'},
+    {w:'occurred', def:'happened'},
+    {w:'independent', def:'able to do things by yourself'},
+    {w:'maintenance', def:'keeping something in good condition'},
+    {w:'existence', def:'being real; the state of being alive'},
+    {w:'mischief', def:'playful, naughty behaviour'},
+    {w:'grammar', def:'the rules of how we use language'},
+    {w:'similar', def:'almost the same'},
+    {w:'business', def:'a company or shop that sells things'},
+    {w:'accommodate', def:'to make room for someone or something'},
+    {w:'conscientious', def:'careful and hardworking'},
+    {w:'occurrence', def:'something that happens'},
+    {w:'privilege', def:'a special right or advantage'},
+    {w:'rhythm', def:'a regular, repeated pattern of sound'},
+    {w:'questionnaire', def:'a list of questions to answer'},
+    {w:'unnecessary', def:'not needed'},
+    {w:'entrepreneur', def:'a person who starts their own business'},
+    {w:'pronunciation', def:'the way a word is said out loud'},
+    {w:'liaison', def:'a connection between two groups'},
+    {w:'achievement', def:'something you worked hard to accomplish'},
+    {w:'acknowledge', def:'to admit or recognise something'},
+    {w:'circumstance', def:'the situation or condition around an event'},
+    {w:'conscience', def:'your inner sense of right and wrong'},
+    {w:'environment', def:'the natural world around us'},
+    {w:'equipment', def:'the tools needed for an activity'},
+    {w:'exaggerate', def:'to make something sound bigger than it really is'},
+    {w:'fascinate', def:'to interest someone very much'},
+    {w:'hindrance', def:'something that gets in the way'},
+    {w:'opportunity', def:'a chance to do something'},
+  ]
+};
+
+/* --- Sight word sprint (K & Year 1 English warm-up, click-to-match instead of typed) --- */
+function genSightWordRound(bank, count){
+  const shuffled = shuffle(bank);
+  return shuffled.slice(0, Math.min(count, bank.length));
+}
+
+/* ============================= ENGLISH TOPIC SETS ============================= */
+const ENGLISHK_TOPICS = [
+  {key:'phonicsK', label:'Letter Sounds & Phonics', gen:genPhonicsK},
+  {key:'sightwordsK', label:'Sight Words', gen: d => genSightWords(d, SIGHTWORDS_K)},
+  {key:'comprehensionK', label:'Reading Comprehension', gen:genSimpleComprehension},
+];
+const ENGLISH1_TOPICS = [
+  {key:'blends1', label:'Phonics & Blends', gen:genBlends1},
+  {key:'sightwords1', label:'Sight Words', gen: d => genSightWords(d, SIGHTWORDS_1)},
+  {key:'comprehension1', label:'Reading Comprehension', gen:genSimpleComprehension},
+];
+const ENGLISH2_TOPICS = [
+  {key:'spelling2', label:'Spelling', gen: d => genSpellingKids(d,'2')},
+  {key:'vocab2', label:'Vocabulary', gen: d => genVocabKids(d,'2')},
+  {key:'grammar2', label:'Grammar', gen:genGrammarKids},
+  {key:'comprehension2', label:'Reading Comprehension', gen: d => genComprehensionKids(d,'2')},
+];
+const ENGLISH3_TOPICS = [
+  {key:'spelling3', label:'Spelling', gen: d => genSpellingKids(d,'3')},
+  {key:'vocab3', label:'Vocabulary', gen: d => genVocabKids(d,'3')},
+  {key:'grammar3', label:'Grammar', gen:genGrammarKids},
+  {key:'comprehension3', label:'Reading Comprehension', gen: d => genComprehensionKids(d,'3')},
+];
+const ENGLISH4_TOPICS = [
+  {key:'spelling4', label:'Spelling', gen: d => genSpellingKids(d,'4')},
+  {key:'vocab4', label:'Vocabulary', gen: d => genVocabKids(d,'4')},
+  {key:'grammar4', label:'Grammar', gen:genGrammarKids},
+  {key:'comprehension4', label:'Reading Comprehension', gen: d => genComprehensionKids(d,'4')},
+];
+const ENGLISH5_TOPICS = [
+  {key:'spelling5', label:'Spelling', gen: d => genSpellingKids(d,'5')},
+  {key:'vocab5', label:'Vocabulary', gen: d => genVocabKids(d,'5')},
+  {key:'grammar5', label:'Grammar', gen:genGrammarKids},
+  {key:'comprehension5', label:'Reading Comprehension', gen: d => genComprehensionKids(d,'5')},
+  {key:'figurative5', label:'Figurative Language', gen:genFigurativeKids},
+];
+const ENGLISH6_TOPICS = [
+  {key:'spelling6', label:'Spelling', gen: d => genSpellingKids(d,'6')},
+  {key:'vocab6', label:'Vocabulary', gen: d => genVocabKids(d,'6')},
+  {key:'grammar6', label:'Grammar', gen:genGrammarKids},
+  {key:'comprehension6', label:'Reading Comprehension', gen: d => genComprehensionKids(d,'6')},
+  {key:'figurative6', label:'Figurative Language', gen:genFigurativeKids},
+];
+
+const TOPIC_SETS = {
+  'K': { maths: MATHSK_TOPICS, english: ENGLISHK_TOPICS },
+  '1': { maths: MATHS1_TOPICS, english: ENGLISH1_TOPICS },
+  '2': { maths: MATHS2_TOPICS, english: ENGLISH2_TOPICS },
+  '3': { maths: MATHS3_TOPICS, english: ENGLISH3_TOPICS },
+  '4': { maths: MATHS4_TOPICS, english: ENGLISH4_TOPICS },
+  '5': { maths: MATHS5_TOPICS, english: ENGLISH5_TOPICS },
+  '6': { maths: MATHS6_TOPICS, english: ENGLISH6_TOPICS },
+};
+
+/* ============================= APP STATE & UI ============================= */
+const state = { year:null, subject:null, selectedTopics:new Set(), level:'intermediate', length:10, questions:[], index:0, answers:[], studentName:'' };
+
+const studentNameInput = document.getElementById('student-name-input');
+studentNameInput.addEventListener('input', ()=>{ state.studentName = studentNameInput.value.trim(); });
+
+const yearRow = document.getElementById('year-row');
+const subjectRow = document.getElementById('subject-row');
+const levelRow = document.getElementById('level-row');
+const lengthRow = document.getElementById('length-row');
+const topicCheckboxes = document.getElementById('topic-checkboxes');
+const topicSelectAllRow = document.getElementById('topic-select-all-row');
+const topicSelectAll = document.getElementById('topic-select-all');
+const startBtn = document.getElementById('start-btn');
+
+yearRow.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    yearRow.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.year = btn.dataset.year;
+    refreshTopics();
+  });
+});
+subjectRow.querySelectorAll('.subject-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    subjectRow.querySelectorAll('.subject-card').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.subject = card.dataset.subject;
+    refreshTopics();
+  });
+});
+levelRow.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    levelRow.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.level = btn.dataset.level;
+  });
+});
+lengthRow.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    lengthRow.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.length = parseInt(btn.dataset.length,10);
+    updateStartButton();
+  });
+});
+
+function refreshTopics(){
+  if(!state.year || !state.subject){
+    topicCheckboxes.innerHTML = '<p class="placeholder-text">Pick a year and subject first</p>';
+    topicSelectAllRow.style.display='none';
+    state.selectedTopics = new Set();
+    updateStartButton();
+    return;
+  }
+  const topics = TOPIC_SETS[state.year][state.subject];
+  topicSelectAllRow.style.display='flex';
+  topicCheckboxes.innerHTML = topics.map(t=>`
+    <label class="checkbox-row">
+      <input type="checkbox" class="topic-cb" value="${t.key}" checked>
+      <span>${t.label}</span>
+    </label>`).join('');
+  state.selectedTopics = new Set(topics.map(t=>t.key));
+  topicSelectAll.checked = true;
+  topicCheckboxes.querySelectorAll('.topic-cb').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      if(cb.checked) state.selectedTopics.add(cb.value);
+      else state.selectedTopics.delete(cb.value);
+      const all = topicCheckboxes.querySelectorAll('.topic-cb');
+      topicSelectAll.checked = state.selectedTopics.size === all.length;
+      updateStartButton();
+    });
+  });
+  updateStartButton();
+}
+topicSelectAll.addEventListener('change', ()=>{
+  const all = topicCheckboxes.querySelectorAll('.topic-cb');
+  all.forEach(cb=>{ cb.checked = topicSelectAll.checked; });
+  if(topicSelectAll.checked){ state.selectedTopics = new Set(TOPIC_SETS[state.year][state.subject].map(t=>t.key)); }
+  else { state.selectedTopics = new Set(); }
+  updateStartButton();
+});
+
+function updateStartButton(){
+  const ready = state.year && state.subject && state.selectedTopics.size>0;
+  startBtn.disabled = !ready;
+  startBtn.textContent = ready ? `Start ${state.length}-question activity 🚀` : 'Pick a year, subject & topic';
+  startBtn.className = 'btn btn-go' + (state.subject==='english' ? ' english' : '');
+}
+startBtn.addEventListener('click', ()=>{
+  if(!state.year || !state.subject || state.selectedTopics.size===0) return;
+  goToWarmup();
+});
+
+function topicSummaryLabel(){
+  const allTopics = TOPIC_SETS[state.year][state.subject];
+  if(state.selectedTopics.size === allTopics.length) return 'All topics';
+  const chosen = allTopics.filter(t=>state.selectedTopics.has(t.key));
+  if(chosen.length<=2) return chosen.map(t=>t.label).join(' + ');
+  return `${chosen.length} topics`;
+}
+
+const LEVEL_RATIOS = {
+  basic:        { basic:0.7, intermediate:0.3, advanced:0.0 },
+  intermediate: { basic:0.2, intermediate:0.6, advanced:0.2 },
+  advanced:     { basic:0.0, intermediate:0.3, advanced:0.7 },
+};
+function distByLength(n, level){
+  const ratios = LEVEL_RATIOS[level] || LEVEL_RATIOS.intermediate;
+  const basic = Math.round(n*ratios.basic);
+  const advanced = Math.round(n*ratios.advanced);
+  const intermediate = n - basic - advanced;
+  return {basic, intermediate, advanced};
+}
+
+const weakTopicCounts = {};
+function weakKey(year, subject, topicKey){ return `${year}|${subject}|${topicKey}`; }
+function weightedTopicPick(topics){
+  const weights = topics.map(t=>{
+    const w = weakTopicCounts[weakKey(state.year, state.subject, t.key)] || 0;
+    return 1 + w*2;
+  });
+  const total = weights.reduce((a,b)=>a+b,0);
+  let r = Math.random()*total;
+  for(let i=0;i<topics.length;i++){
+    r -= weights[i];
+    if(r<=0) return topics[i];
+  }
+  return topics[topics.length-1];
+}
+
+function buildAndStartTest(){
+  Object.keys(usedBank).forEach(k=>delete usedBank[k]);
+  const allTopics = TOPIC_SETS[state.year][state.subject];
+  const topics = allTopics.filter(t=>state.selectedTopics.has(t.key));
+  const dist = distByLength(state.length, state.level);
+  let sequence = [];
+  Object.entries(dist).forEach(([d,n])=>{ for(let i=0;i<n;i++) sequence.push(d); });
+  sequence = shuffle(sequence);
+  const questions = sequence.map(diff=>{
+    const topicObj = topics.length>1 ? weightedTopicPick(topics) : topics[0];
+    const q = topicObj.gen(diff);
+    q.topicKey = topicObj.key;
+    q.reinforced = (weakTopicCounts[weakKey(state.year, state.subject, topicObj.key)]||0) > 0;
+    return q;
+  });
+  state.questions = questions;
+  state.index = 0;
+  state.answers = new Array(questions.length).fill(null);
+  showView('test-view');
+  renderQuestion();
+}
+
+/* --- Speech: try a real recorded pronunciation first (much clearer than synthetic
+   speech), falling back to the browser's built-in voice — which the user can pick and
+   slow down — if no recording is found (e.g. offline, or an uncommon word). --- */
+let selectedVoice = null;
+let selectedRate = 0.9;
+const wordAudioCache = {};
+let currentWordAudio = null;
+
+function scoreVoiceForClarity(v){
+  const n = v.name.toLowerCase();
+  let score = 0;
+  if(/natural|neural|enhanced|premium/.test(n)) score += 3;
+  if(/google/.test(n)) score += 2;
+  if(/^(microsoft|apple)/.test(n) || /online/.test(n)) score += 1;
+  if(v.lang.toLowerCase()==='en-au') score += 2;
+  else if(v.lang.toLowerCase()==='en-gb' || v.lang.toLowerCase()==='en-us') score += 1;
+  return score;
+}
+function populateVoiceLists(){
+  if(!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith('en'));
+  if(voices.length===0) return;
+  const sorted = voices.slice().sort((a,b)=>scoreVoiceForClarity(b)-scoreVoiceForClarity(a));
+  selectedVoice = sorted[0];
+  document.querySelectorAll('.voice-select').forEach(sel=>{
+    sel.innerHTML = sorted.map((v,i)=>`<option value="${i}">${v.name} (${v.lang})</option>`).join('');
+    sel.onchange = ()=>{ selectedVoice = sorted[parseInt(sel.value,10)]; document.querySelectorAll('.voice-select').forEach(s=>{ if(s!==sel) s.value = sel.value; }); };
+  });
+}
+if('speechSynthesis' in window){
+  populateVoiceLists();
+  window.speechSynthesis.onvoiceschanged = populateVoiceLists;
+}
+document.querySelectorAll('.rate-row').forEach(row=>{
+  row.querySelectorAll('.pill').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.rate-row').forEach(r=>r.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected')));
+      document.querySelectorAll(`.rate-row [data-rate="${btn.dataset.rate}"]`).forEach(b=>b.classList.add('selected'));
+      selectedRate = parseFloat(btn.dataset.rate);
+    });
+  });
+});
+document.querySelectorAll('.voice-test-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>speakWithBrowserTTS("This is your backup voice, used when a real recording isn't available."));
+});
+
+function speakWithBrowserTTS(textInput){
+  if(!('speechSynthesis' in window)) return;
+  const text = (textInput && typeof textInput === 'object' && 'w' in textInput) ? String(textInput.w) : String(textInput);
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  if(selectedVoice){ utter.voice = selectedVoice; utter.lang = selectedVoice.lang; }
+  else { utter.lang = 'en-AU'; }
+  utter.rate = selectedRate;
+  window.speechSynthesis.speak(utter);
+}
+
+async function fetchWordAudioUrl(word){
+  const key = word.toLowerCase();
+  if(key in wordAudioCache) return wordAudioCache[key];
+  try {
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
+    if(!res.ok){ wordAudioCache[key] = null; return null; }
+    const data = await res.json();
+    let url = null;
+    if(Array.isArray(data)){
+      for(const entry of data){
+        if(!Array.isArray(entry.phonetics)) continue;
+        for(const p of entry.phonetics){
+          if(p.audio && p.audio.trim().length>0){
+            url = p.audio.startsWith('http') ? p.audio : ('https:'+p.audio);
+            break;
+          }
+        }
+        if(url) break;
+      }
+    }
+    wordAudioCache[key] = url;
+    return url;
+  } catch(e){
+    wordAudioCache[key] = null;
+    return null;
+  }
+}
+
+async function speakWord(wordInput){
+  const word = (wordInput && typeof wordInput === 'object' && 'w' in wordInput) ? String(wordInput.w) : String(wordInput);
+  if(currentWordAudio){ try{ currentWordAudio.pause(); }catch(e){} currentWordAudio = null; }
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+  const isSingleWord = /^[a-zA-Z]+$/.test(word.trim());
+  if(isSingleWord){
+    const url = await fetchWordAudioUrl(word);
+    if(url){
+      try {
+        const audio = new Audio(url);
+        audio.playbackRate = selectedRate <= 0.75 ? 0.75 : 1;
+        currentWordAudio = audio;
+        await audio.play();
+        return;
+      } catch(e){ /* fall through to browser voice below */ }
+    }
+  }
+  speakWithBrowserTTS(word);
+}
+
+/* Full sentences (e.g. the "read aloud" question button) always use the browser voice —
+   real-recording lookup only makes sense for single dictionary words. */
+function speak(text){
+  speakWithBrowserTTS(text);
+}
+
+/* --- Warm-up routing: maths drill, sight-word sprint (K/1 English), or spelling bee (2-6 English) --- */
+const warmupMathsSection = document.getElementById('warmup-maths-section');
+const sightwordSection = document.getElementById('sightword-section');
+const spellingbeeSection = document.getElementById('spellingbee-section');
+const warmupIntro = document.getElementById('warmup-intro');
+const warmupActive = document.getElementById('warmup-active');
+const warmupSummary = document.getElementById('warmup-summary');
+const warmupTimerEl = document.getElementById('warmup-timer');
+const warmupPromptEl = document.getElementById('warmup-prompt');
+const warmupInput = document.getElementById('warmup-input');
+const warmupLiveScore = document.getElementById('warmup-live-score');
+let warmupState = { timeLeft:60, correct:0, attempted:0, answer:null, intervalId:null };
+
+function goToWarmup(){
+  warmupMathsSection.style.display='none';
+  sightwordSection.style.display='none';
+  spellingbeeSection.style.display='none';
+  if(state.subject==='maths'){
+    warmupMathsSection.style.display='block';
+    warmupIntro.style.display='block'; warmupActive.style.display='none'; warmupSummary.style.display='none';
+  } else if(state.year==='K' || state.year==='1'){
+    sightwordSection.style.display='block';
+    resetSightwordIntro();
+  } else {
+    spellingbeeSection.style.display='block';
+    resetSpellingBeeIntro();
+  }
+  showView('warmup-view');
+}
+
+function genWarmupQuestion(){
+  const includeMulDiv = !['K','1','2'].includes(state.year);
+  const ops = includeMulDiv ? ['+','-','×','÷'] : ['+','-'];
+  const op = pick(ops);
+  let a,b,ans,text;
+  const maxN = state.year==='K' ? 10 : (state.year==='1' ? 20 : 50);
+  if(op==='+'){ a=rnd(1,maxN); b=rnd(1,maxN); ans=a+b; text=`${a} + ${b}`; }
+  else if(op==='-'){ a=rnd(1,maxN); b=rnd(1,a); ans=a-b; text=`${a} − ${b}`; }
+  else if(op==='×'){ a=rnd(2,10); b=rnd(2,10); ans=a*b; text=`${a} × ${b}`; }
+  else { b=rnd(2,10); ans=rnd(2,10); a=b*ans; text=`${a} ÷ ${b}`; }
+  return { text, ans };
+}
+function nextWarmupQuestion(){
+  const q = genWarmupQuestion();
+  warmupState.answer = q.ans;
+  warmupPromptEl.textContent = q.text;
+  warmupInput.value = '';
+}
+function startWarmup(){
+  warmupState = { timeLeft:60, correct:0, attempted:0, answer:null, intervalId:null };
+  warmupIntro.style.display='none'; warmupSummary.style.display='none'; warmupActive.style.display='block';
+  warmupTimerEl.textContent = '60s';
+  warmupLiveScore.textContent = 'Correct: 0 · Attempted: 0';
+  nextWarmupQuestion();
+  setTimeout(()=>warmupInput.focus(), 50);
+  warmupState.intervalId = setInterval(()=>{
+    warmupState.timeLeft--;
+    warmupTimerEl.textContent = warmupState.timeLeft+'s';
+    if(warmupState.timeLeft<=0){ clearInterval(warmupState.intervalId); endWarmup(); }
+  }, 1000);
+}
+function submitWarmupAnswer(){
+  if(warmupInput.value.trim()==='') return;
+  const val = parseFloat(warmupInput.value);
+  warmupState.attempted++;
+  if(!isNaN(val) && val===warmupState.answer) warmupState.correct++;
+  warmupLiveScore.textContent = `Correct: ${warmupState.correct} · Attempted: ${warmupState.attempted}`;
+  nextWarmupQuestion();
+}
+warmupInput.addEventListener('keydown', e=>{ if(e.key==='Enter') submitWarmupAnswer(); });
+function endWarmup(){
+  warmupActive.style.display='none'; warmupSummary.style.display='block';
+  document.getElementById('warmup-final-score').textContent = warmupState.correct;
+  document.getElementById('warmup-final-sub').textContent = `correct out of ${warmupState.attempted} attempted`;
+}
+document.getElementById('warmup-start-btn').addEventListener('click', startWarmup);
+document.getElementById('warmup-skip-btn').addEventListener('click', ()=>{ if(warmupState.intervalId) clearInterval(warmupState.intervalId); buildAndStartTest(); });
+document.getElementById('warmup-continue-btn').addEventListener('click', buildAndStartTest);
+
+/* --- Sight Word Sprint (K & Year 1) --- */
+const swIntro = document.getElementById('sightword-intro');
+const swActive = document.getElementById('sightword-active');
+const swSummary = document.getElementById('sightword-summary');
+const swProgress = document.getElementById('sightword-progress');
+const swOptions = document.getElementById('sightword-options');
+const swLiveScore = document.getElementById('sightword-live-score');
+const swReplayBtn = document.getElementById('sightword-replay-btn');
+let swState = { words:[], index:0, correct:0 };
+function resetSightwordIntro(){ swIntro.style.display='block'; swActive.style.display='none'; swSummary.style.display='none'; }
+function swBank(){ return state.year==='K' ? SIGHTWORDS_K : SIGHTWORDS_1; }
+function swCurrentWord(){ return swState.words[swState.index]; }
+function swShowWord(){
+  swProgress.textContent = `Word ${swState.index+1} / ${swState.words.length}`;
+  const word = swCurrentWord();
+  const distractors = shuffle(swBank().filter(w=>w!==word)).slice(0,3);
+  const options = shuffle([word, ...distractors]);
+  swOptions.innerHTML = options.map(o=>`<button class="opt" data-w="${o}">${o}</button>`).join('');
+  swOptions.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const correct = btn.dataset.w===word;
+      btn.style.borderColor = correct ? 'var(--good)' : 'var(--bad)';
+      btn.style.background = correct ? 'var(--good-bg)' : 'var(--bad-bg)';
+      if(correct) swState.correct++;
+      swLiveScore.textContent = `Correct: ${swState.correct} / ${swState.words.length}`;
+      swOptions.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+      setTimeout(()=>{
+        swState.index++;
+        if(swState.index>=swState.words.length) endSightword();
+        else swShowWord();
+      }, 500);
+    });
+  });
+  speakWord(word);
+}
+function startSightword(){
+  swState = { words: genSightWordRound(swBank(), 10), index:0, correct:0 };
+  swIntro.style.display='none'; swSummary.style.display='none'; swActive.style.display='block';
+  swLiveScore.textContent = `Correct: 0 / ${swState.words.length}`;
+  swShowWord();
+}
+swReplayBtn.addEventListener('click', ()=>speakWord(swCurrentWord()));
+function endSightword(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  swActive.style.display='none'; swSummary.style.display='block';
+  document.getElementById('sightword-final-score').textContent = `${swState.correct}/${swState.words.length}`;
+}
+document.getElementById('sightword-start-btn').addEventListener('click', startSightword);
+document.getElementById('sightword-skip-btn').addEventListener('click', ()=>{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); buildAndStartTest(); });
+document.getElementById('sightword-continue-btn').addEventListener('click', buildAndStartTest);
+
+/* --- Spelling Bee (Year 2-6) --- */
+const sbIntro = document.getElementById('spellingbee-intro');
+const sbActive = document.getElementById('spellingbee-active');
+const sbSummary = document.getElementById('spellingbee-summary');
+const sbProgress = document.getElementById('spellingbee-progress');
+const sbInput = document.getElementById('spellingbee-input');
+const sbLiveScore = document.getElementById('spellingbee-live-score');
+const sbReplayBtn = document.getElementById('spellingbee-replay-btn');
+let sbState = { words:[], index:0, correct:0, results:[] };
+const SPELLINGBEE_ROUND_SIZE = 10; // fixed word-count round — no time limit on this warm-up
+function resetSpellingBeeIntro(){ sbIntro.style.display='block'; sbActive.style.display='none'; sbSummary.style.display='none'; }
+function sbLevelForYear(){
+  if(['2','3'].includes(state.year)) return 'basic';
+  if(['4','5'].includes(state.year)) return 'intermediate';
+  return 'advanced';
+}
+function sbCurrentWord(){ return sbState.words[sbState.index]; }
+function sbShowWord(){
+  sbProgress.textContent = `Word ${sbState.index+1} / ${sbState.words.length}`;
+  sbInput.value = '';
+  const explainEl = document.getElementById('spellingbee-explain-text');
+  if(explainEl) explainEl.style.display = 'none';
+  speakWord(sbCurrentWord().w);
+  setTimeout(()=>sbInput.focus(), 50);
+}
+function startSpellingBee(){
+  const bank = SPELLBEE_WORDS[sbLevelForYear()] || SPELLBEE_WORDS.basic;
+  sbState.words = shuffle(bank).slice(0, SPELLINGBEE_ROUND_SIZE);
+  sbState.index = 0; sbState.correct = 0; sbState.results = [];
+  sbIntro.style.display='none'; sbSummary.style.display='none'; sbActive.style.display='block';
+  sbLiveScore.textContent = `Correct: 0 / ${sbState.words.length}`;
+  sbShowWord();
+}
+const sbExplainBtn = document.getElementById('spellingbee-explain-btn');
+if(sbExplainBtn){
+  sbExplainBtn.addEventListener('click', ()=>{
+    const el = document.getElementById('spellingbee-explain-text');
+    const word = sbCurrentWord();
+    el.textContent = `Meaning: ${word.def}`;
+    el.style.display = 'block';
+  });
+}
+function submitSpellingAnswer(){
+  const given = sbInput.value.trim();
+  if(given==='') return;
+  const word = sbCurrentWord();
+  const isCorrect = given.toLowerCase()===word.w.toLowerCase();
+  if(isCorrect) sbState.correct++;
+  sbState.results.push({word: word.w, given, isCorrect});
+  sbLiveScore.textContent = `Correct: ${sbState.correct} / ${sbState.words.length}`;
+  sbState.index++;
+  if(sbState.index>=sbState.words.length) endSpellingBee();
+  else sbShowWord();
+}
+sbInput.addEventListener('keydown', e=>{ if(e.key==='Enter') submitSpellingAnswer(); });
+sbReplayBtn.addEventListener('click', ()=>speakWord(sbCurrentWord().w));
+function endSpellingBee(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  sbActive.style.display='none'; sbSummary.style.display='block';
+  document.getElementById('spellingbee-final-score').textContent = `${sbState.correct}/${sbState.words.length}`;
+  const missed = sbState.results.filter(r=>!r.isCorrect);
+  const reviewEl = document.getElementById('spellingbee-review');
+  if(missed.length===0){
+    reviewEl.innerHTML = `<p style="text-align:center; color:var(--good); font-weight:700;">Perfect round! 🎉</p>`;
+  } else {
+    reviewEl.innerHTML = `<p class="section-label">Words to practise</p>` + missed.map(r=>`
+      <div class="review-item incorrect">
+        <p class="review-line"><b>You typed:</b> ${r.given}</p>
+        <p class="review-line"><b>Correct spelling:</b> ${r.word}</p>
+      </div>`).join('');
+  }
+}
+document.getElementById('spellingbee-start-btn').addEventListener('click', startSpellingBee);
+document.getElementById('spellingbee-skip-btn').addEventListener('click', ()=>{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); buildAndStartTest(); });
+document.getElementById('spellingbee-continue-btn').addEventListener('click', buildAndStartTest);
+
+/* --- Test view rendering --- */
+const trailEl = document.getElementById('trail');
+const metaLabel = document.getElementById('test-meta-label');
+const progressLabel = document.getElementById('test-progress-label');
+const qDiffTag = document.getElementById('q-diff-tag');
+const qTopicLabel = document.getElementById('q-topic-label');
+const qPrompt = document.getElementById('q-prompt');
+const answerArea = document.getElementById('answer-area');
+const nextBtn = document.getElementById('next-btn');
+let pendingAnswer = null;
+const DIFF_LABELS = {basic:'EASY', intermediate:'MEDIUM', advanced:'HARD'};
+
+function renderTrail(){
+  trailEl.innerHTML = state.questions.map((q,i)=>{
+    let cls='dot';
+    if(i===state.index) cls+=' current';
+    else if(state.answers[i]!==null){ cls += state.answers[i].isCorrect ? ' correct' : ' incorrect'; }
+    const symbol = i===state.index ? (i+1) : (state.answers[i]!==null ? (state.answers[i].isCorrect?'✓':'✗') : (i+1));
+    return `<div class="${cls}">${symbol}</div>`;
+  }).join('');
+}
+function renderQuestion(){
+  const q = state.questions[state.index];
+  pendingAnswer = null;
+  metaLabel.textContent = `YEAR ${state.year} · ${state.subject.toUpperCase()}`;
+  progressLabel.textContent = `Q${state.index+1} / ${state.questions.length}`;
+  qDiffTag.textContent = DIFF_LABELS[q.difficulty] || q.difficulty.toUpperCase();
+  qDiffTag.className = 'q-difficulty diff-'+q.difficulty;
+  qTopicLabel.textContent = q.topic + (q.reinforced ? '  ·  ↻ extra practice' : '');
+  qPrompt.textContent = q.prompt;
+  renderTrail();
+
+  if(q.type==='mcq'){
+    answerArea.innerHTML = `<div class="opt-list">${q.options.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    answerArea.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        answerArea.querySelectorAll('.opt').forEach(b=>b.classList.remove('chosen'));
+        btn.classList.add('chosen');
+        pendingAnswer = q.options[parseInt(btn.dataset.i,10)];
+        nextBtn.disabled = false;
+      });
+    });
+  } else {
+    answerArea.innerHTML = `<div class="numeric-row"><input type="number" step="any" id="num-input" placeholder="Your answer">${q.unit?`<span class="unit-tag">${q.unit}</span>`:''}</div>`;
+    const input = document.getElementById('num-input');
+    input.addEventListener('input', ()=>{ pendingAnswer = input.value; nextBtn.disabled = input.value.trim()===''; });
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter' && !nextBtn.disabled) nextBtn.click(); });
+    setTimeout(()=>input.focus(), 50);
+  }
+  nextBtn.disabled = true;
+  nextBtn.textContent = state.index===state.questions.length-1 ? 'Finish 🎉' : 'Submit';
+}
+document.getElementById('speak-question-btn').addEventListener('click', ()=>{
+  const q = state.questions[state.index];
+  speak(q.prompt.replace(/\n/g,'. '));
+});
+nextBtn.addEventListener('click', ()=>{
+  const q = state.questions[state.index];
+  let isCorrect, given;
+  if(q.type==='mcq'){ given = pendingAnswer; isCorrect = given === q.correct; }
+  else { given = pendingAnswer; const num = parseFloat(given); isCorrect = !isNaN(num) && Math.abs(num - q.answer) <= (q.tolerance||0.001); }
+  state.answers[state.index] = { given, isCorrect };
+  if(state.index < state.questions.length-1){ state.index++; renderQuestion(); }
+  else { showResults(); }
+});
+document.getElementById('quit-btn').addEventListener('click', ()=>{
+  if(confirm('Quit this activity? Your progress will not be saved.')) showView('home-view');
+});
+
+/* --- History persistence (localStorage; separate key from Test Bench) --- */
+const HISTORY_KEY = 'skillsprouts_history_v1';
+function loadHistory(){
+  try { const raw = localStorage.getItem(HISTORY_KEY); return raw ? JSON.parse(raw) : []; }
+  catch(e){ return []; }
+}
+function saveHistoryRecord(record){
+  try {
+    const all = loadHistory();
+    all.push(record);
+    while(all.length>500) all.shift();
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(all));
+    return true;
+  } catch(e){ return false; }
+}
+
+/* --- Results view --- */
+function showResults(){
+  const total = state.questions.length;
+  const correct = state.answers.filter(a=>a.isCorrect).length;
+  const pct = Math.round((correct/total)*100);
+  document.getElementById('score-num').textContent = `${correct}/${total}`;
+  let band, sub, color;
+  if(pct>=90){ band='Amazing! 🌟'; sub='You got nearly everything right!'; color='var(--good)'; }
+  else if(pct>=75){ band='Great job! 🎉'; sub='You really know this well.'; color='var(--good)'; }
+  else if(pct>=50){ band='Good try! 💪'; sub='Getting there — check the answers below.'; color='var(--sun-dark)'; }
+  else { band='Keep practising! 🌱'; sub='Everyone improves with practice.'; color='var(--bad)'; }
+  const bandEl = document.getElementById('score-band');
+  bandEl.textContent = band; bandEl.style.color = color;
+  document.getElementById('score-sub').textContent = sub;
+
+  saveHistoryRecord({
+    date: new Date().toISOString(),
+    student: state.studentName || 'Unnamed',
+    year: state.year, subject: state.subject, topics: topicSummaryLabel(), level: state.level,
+    correct, total, pct
+  });
+
+  const missedTopicLabels = new Set();
+  state.questions.forEach((q,i)=>{
+    if(!q.topicKey) return;
+    const key = weakKey(state.year, state.subject, q.topicKey);
+    const a = state.answers[i];
+    if(a.isCorrect){ weakTopicCounts[key] = Math.max(0, (weakTopicCounts[key]||0) - 1); }
+    else { weakTopicCounts[key] = Math.min(5, (weakTopicCounts[key]||0) + 1); missedTopicLabels.add(q.topic); }
+  });
+  const reinforceNote = document.getElementById('reinforce-note');
+  if(missedTopicLabels.size>0){
+    reinforceNote.style.display='block';
+    reinforceNote.innerHTML = `<b>Next time we'll practise more:</b> ${Array.from(missedTopicLabels).join(', ')}`;
+  } else { reinforceNote.style.display='none'; }
+
+  const rows = state.questions.map((q,i)=>({q, a:state.answers[i]}));
+  const wrong = rows.filter(r=>!r.a.isCorrect);
+  const right = rows.filter(r=>r.a.isCorrect);
+  function wrongCard({q,a}){
+    const correctText = q.type==='mcq' ? q.correct : `${q.answer}${q.unit?' '+q.unit:''}`;
+    const givenText = (a.given===null||a.given===undefined||a.given==='') ? '(no answer)' : `${a.given}${q.type==='numeric'&&q.unit?' '+q.unit:''}`;
+    return `<div class="review-item incorrect">
+      <div class="review-head"><span class="review-icon incorrect">✗ Not quite</span><span class="q-difficulty diff-${q.difficulty}" style="margin-bottom:0;">${DIFF_LABELS[q.difficulty]} · ${q.topic}</span></div>
+      <p class="review-prompt">${q.prompt}</p>
+      <p class="review-line"><b>Your answer:</b> ${givenText}</p>
+      <p class="review-line"><b>Correct answer:</b> ${correctText}</p>
+      ${q.explanation?`<div class="working-block"><p class="working-label">How to solve it</p><p class="working-text">${q.explanation}</p></div>`:''}
+    </div>`;
+  }
+  function rightCard({q,a}){
+    return `<div class="review-item correct">
+      <div class="review-head"><span class="review-icon correct">✓ Correct</span><span class="q-difficulty diff-${q.difficulty}" style="margin-bottom:0;">${DIFF_LABELS[q.difficulty]} · ${q.topic}</span></div>
+      <p class="review-prompt">${q.prompt}</p>
+    </div>`;
+  }
+  let html = '';
+  if(wrong.length>0){ html += `<p class="section-label">Let's look at these (${wrong.length})</p>` + wrong.map(wrongCard).join(''); }
+  if(right.length>0){ html += `<p class="section-label" style="margin-top:16px;">Nailed it (${right.length})</p>` + right.map(rightCard).join(''); }
+  document.getElementById('review-list').innerHTML = html;
+  showView('results-view');
+}
+document.getElementById('retry-btn').addEventListener('click', buildAndStartTest);
+document.getElementById('home-btn').addEventListener('click', ()=>showView('home-view'));
+document.getElementById('view-history-from-results-btn').addEventListener('click', ()=>switchTab('history'));
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabBar = document.getElementById('tab-bar');
+  tabBar.style.display = (id==='test-view' || id==='warmup-view') ? 'none' : 'flex';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================= HISTORY TAB ============================= */
+const tabPracticeBtn = document.getElementById('tab-practice-btn');
+const tabHistoryBtn = document.getElementById('tab-history-btn');
+let historyFilters = { student:'all', subject:'all' };
+function switchTab(tab){
+  if(tab==='history'){
+    tabPracticeBtn.classList.remove('selected'); tabHistoryBtn.classList.add('selected');
+    renderHistoryView(); showView('history-view');
+  } else {
+    tabHistoryBtn.classList.remove('selected'); tabPracticeBtn.classList.add('selected');
+    showView('home-view');
+  }
+}
+tabPracticeBtn.addEventListener('click', ()=>switchTab('practice'));
+tabHistoryBtn.addEventListener('click', ()=>switchTab('history'));
+document.getElementById('history-subject-row').querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.getElementById('history-subject-row').querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    historyFilters.subject = btn.dataset.subj;
+    renderHistoryView();
+  });
+});
+function renderStudentFilterRow(all){
+  const names = Array.from(new Set(all.map(r=>r.student))).sort();
+  const row = document.getElementById('history-student-row');
+  const options = ['all', ...names];
+  row.innerHTML = options.map(n=>{
+    const label = n==='all' ? 'Everyone' : n;
+    const sel = historyFilters.student===n ? ' selected' : '';
+    return `<button class="pill${sel}" data-student="${n}">${label}</button>`;
+  }).join('');
+  row.querySelectorAll('.pill').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      row.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      historyFilters.student = btn.dataset.student;
+      renderHistoryView();
+    });
+  });
+}
+function fmtShortDate(iso){ const d = new Date(iso); return d.toLocaleDateString(undefined, {day:'numeric', month:'short'}); }
+function computeTrend(records){
+  if(records.length<4) return null;
+  const mid = Math.floor(records.length/2);
+  const avg = arr => arr.reduce((a,r)=>a+r.pct,0)/arr.length;
+  return { delta: avg(records.slice(mid)) - avg(records.slice(0,mid)) };
+}
+function renderHistoryChartSVG(records){
+  const container = document.getElementById('history-chart-container');
+  if(records.length===0){ container.innerHTML = `<p class="history-empty">No activities yet — finish one to start your progress chart! 🌱</p>`; return; }
+  const shown = records.slice(-20);
+  const W=680,H=300,padL=44,padR=44,padT=16,padB=46;
+  const chartW=W-padL-padR, chartH=H-padT-padB, n=shown.length, groupW=chartW/n;
+  const barW=Math.max(10,Math.min(30,groupW*0.5));
+  const maxTotal=Math.max(...shown.map(r=>r.total),4);
+  const yPct = v => padT+chartH-(v/100)*chartH;
+  let bars='', linePoints=[];
+  shown.forEach((r,i)=>{
+    const cx=padL+groupW*i+groupW/2, x=cx-barW/2;
+    const correctH=(r.correct/maxTotal)*chartH, incorrectH=((r.total-r.correct)/maxTotal)*chartH;
+    const yTopCorrect=padT+chartH-correctH, yTopIncorrect=yTopCorrect-incorrectH;
+    bars += `<rect x="${x}" y="${yTopCorrect}" width="${barW}" height="${correctH}" fill="var(--good)" rx="3"/>`;
+    if(r.total>r.correct) bars += `<rect x="${x}" y="${yTopIncorrect}" width="${barW}" height="${incorrectH}" fill="var(--bad)" rx="3"/>`;
+    linePoints.push([cx, yPct(r.pct)]);
+    const showLabel = n<=10 || i%Math.ceil(n/8)===0 || i===n-1;
+    if(showLabel) bars += `<text x="${cx}" y="${H-padB+18}" text-anchor="middle" font-size="10" fill="var(--ink-soft)">${fmtShortDate(r.date)}</text>`;
+  });
+  const linePath = linePoints.map((p,i)=>(i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const lineDots = linePoints.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--ink)"/>`).join('');
+  const gridlines=[0,0.5,1].map(f=>{
+    const y=padT+chartH-f*chartH;
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--rule)" stroke-width="1"/>
+      <text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--ink-soft)">${Math.round(maxTotal*f)}</text>
+      <text x="${W-padR+8}" y="${y+4}" text-anchor="start" font-size="10" fill="var(--ink-soft)">${Math.round(f*100)}%</text>`;
+  }).join('');
+  container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">${gridlines}${bars}<path d="${linePath}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>${lineDots}</svg>`;
+}
+function renderHistorySummary(records){
+  const el = document.getElementById('history-summary-cards');
+  const totalTests = records.length;
+  const avgPct = totalTests>0 ? Math.round(records.reduce((a,r)=>a+r.pct,0)/totalTests) : 0;
+  const trend = computeTrend(records);
+  let trendLabel='Not enough data yet', trendClass='trend-flat';
+  if(trend){
+    if(trend.delta>=3){ trendLabel=`Improving ↑ (+${Math.round(trend.delta)}%)`; trendClass='trend-up'; }
+    else if(trend.delta<=-3){ trendLabel=`Slipping ↓ (${Math.round(trend.delta)}%)`; trendClass='trend-down'; }
+    else { trendLabel='Holding steady →'; trendClass='trend-flat'; }
+  }
+  el.innerHTML = `
+    <div class="history-stat-card"><div class="history-stat-num">${totalTests}</div><div class="history-stat-label">Activities done</div></div>
+    <div class="history-stat-card"><div class="history-stat-num">${avgPct}%</div><div class="history-stat-label">Average score</div></div>
+    <div class="history-stat-card"><div class="history-stat-num ${trendClass}" style="font-size:15px;">${trendLabel}</div><div class="history-stat-label">Recent trend</div></div>
+  `;
+}
+function renderHistoryLog(records){
+  const el = document.getElementById('history-log');
+  if(records.length===0){ el.innerHTML = `<p class="history-empty">Nothing here yet.</p>`; return; }
+  const sorted = records.slice().reverse();
+  el.innerHTML = sorted.map(r=>{
+    const color = r.pct>=75 ? 'var(--good)' : (r.pct>=50 ? 'var(--sun-dark)' : 'var(--bad)');
+    const bg = r.pct>=75 ? 'var(--good-bg)' : (r.pct>=50 ? '#FFF1D8' : 'var(--bad-bg)');
+    return `<div class="history-log-row">
+      <div>
+        <div class="history-log-meta">${r.student} · Year ${r.year} · ${r.subject==='maths'?'Maths':'English'} · ${r.topics}</div>
+        <div class="history-log-date">${new Date(r.date).toLocaleString(undefined,{dateStyle:'medium', timeStyle:'short'})}</div>
+      </div>
+      <div class="history-log-score" style="color:${color}; background:${bg};">${r.correct}/${r.total} (${r.pct}%)</div>
+    </div>`;
+  }).join('');
+}
+function renderHistoryView(){
+  const all = loadHistory();
+  renderStudentFilterRow(all);
+  let filtered = all;
+  if(historyFilters.student && historyFilters.student!=='all') filtered = filtered.filter(r=>r.student===historyFilters.student);
+  if(historyFilters.subject && historyFilters.subject!=='all') filtered = filtered.filter(r=>r.subject===historyFilters.subject);
+  renderHistorySummary(filtered);
+  renderHistoryChartSVG(filtered);
+  renderHistoryLog(filtered);
+}
+
+</script>
+</body>
+</html>
