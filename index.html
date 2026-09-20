@@ -176,6 +176,9 @@
   .history-log-date{ font-size:11.5px; color:var(--ink-soft); }
   .history-log-score{ font-family:'Baloo 2'; font-weight:700; font-size:14px; padding:4px 12px; border-radius:999px; }
   .history-empty{ text-align:center; color:var(--ink-soft); font-size:14px; padding:24px 12px; }
+  .ty-correct{ color:var(--good); background:var(--good-bg); border-radius:4px; }
+  .ty-incorrect{ color:var(--bad); background:var(--bad-bg); border-radius:4px; text-decoration:underline; }
+  .ty-cursor{ background:var(--ink); color:#fff; border-radius:4px; }
 
   footer.note{ text-align:center; font-size:12px; color:var(--ink-soft); margin-top:26px; }
 </style>
@@ -197,6 +200,8 @@
 
   <div class="tab-bar" id="tab-bar">
     <button class="tab-btn selected" id="tab-practice-btn">Practice</button>
+    <button class="tab-btn" id="tab-naplan-btn">NAPLAN</button>
+    <button class="tab-btn" id="tab-typing-btn">Typing</button>
     <button class="tab-btn" id="tab-history-btn">My Progress</button>
   </div>
 
@@ -263,6 +268,116 @@
     </div>
 
     <button class="btn btn-go" id="start-btn" disabled>Pick a year, subject &amp; topic</button>
+  </div>
+
+  <!-- NAPLAN PRACTICE HOME VIEW -->
+  <div id="naplan-home-view" class="view">
+    <div class="card">
+      <p class="section-label">📝 About NAPLAN Practice</p>
+      <p style="font-size:14px; color:var(--ink); line-height:1.6;">Practice questions matched to the real NAPLAN test format for Numeracy and Spelling. NAPLAN is only sat in Years 3, 5, 7 and 9 — this covers Years 3 and 5. Results here are kept separate from the regular Practice progress tracking.</p>
+    </div>
+    <div class="card">
+      <p class="section-label">1️⃣ Pick a year</p>
+      <div class="pill-row" id="naplan-year-row">
+        <button class="pill" data-naplan-year="3">Yr 3</button>
+        <button class="pill" data-naplan-year="5">Yr 5</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-label">2️⃣ Pick a domain</p>
+      <div class="subject-grid" id="naplan-domain-row">
+        <div class="subject-card maths" data-naplan-domain="numeracy">
+          <span class="subject-icon">🔢</span>
+          <div class="subject-name">Numeracy</div>
+          <div class="subject-sub">Mixed number & maths</div>
+        </div>
+        <div class="subject-card english" data-naplan-domain="spelling">
+          <span class="subject-icon">🔤</span>
+          <div class="subject-name">Spelling</div>
+          <div class="subject-sub">Conventions of Language</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-go" id="naplan-start-btn" disabled>Pick a year &amp; domain</button>
+  </div>
+
+  <!-- NAPLAN RESULTS VIEW -->
+  <div id="naplan-results-view" class="view">
+    <div class="card score-hero" id="naplan-results-hero">
+      <div><div class="score-num" id="naplan-score-num">0/0</div></div>
+      <div>
+        <div class="score-band" id="naplan-score-band">—</div>
+        <div class="score-sub" id="naplan-score-sub">—</div>
+      </div>
+    </div>
+    <div id="naplan-review-list"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="naplan-retry-btn">Try another NAPLAN test</button>
+      <button class="btn btn-go" id="naplan-home-btn">Back to NAPLAN home</button>
+    </div>
+  </div>
+
+  <!-- TYPING PRACTICE HOME VIEW -->
+  <div id="typing-home-view" class="view">
+    <div class="card">
+      <p class="section-label">⌨️ Typing Practice</p>
+      <p style="font-size:14px; color:var(--ink); line-height:1.6;">Type as much as you can before time runs out! Shows how fast and accurate you are.</p>
+    </div>
+    <div class="card">
+      <p class="section-label">1️⃣ Pick words</p>
+      <div class="pill-row" id="typing-level-row">
+        <button class="pill" data-typing-level="basic">Easy words</button>
+        <button class="pill selected" data-typing-level="intermediate">Short sentences</button>
+        <button class="pill" data-typing-level="advanced">Longer sentences</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="section-label">2️⃣ Pick a time</p>
+      <div class="pill-row" id="typing-duration-row">
+        <button class="pill selected" data-typing-duration="30">30 sec</button>
+        <button class="pill" data-typing-duration="60">60 sec</button>
+      </div>
+    </div>
+    <button class="btn btn-go" id="typing-start-btn">Start typing! ⌨️</button>
+  </div>
+
+  <!-- TYPING PRACTICE ACTIVE VIEW -->
+  <div id="typing-active-view" class="view">
+    <div class="test-top">
+      <div class="test-meta">TYPING</div>
+      <div class="test-meta" id="typing-timer">30s</div>
+    </div>
+    <div class="card">
+      <div id="typing-passage" style="font-family:'Nunito'; font-weight:700; font-size:18px; line-height:2; color:var(--ink-soft); white-space:pre-wrap; max-height:160px; overflow-y:auto;"></div>
+    </div>
+    <div class="card">
+      <textarea id="typing-input" rows="3" placeholder="Type here..." style="width:100%; padding:13px 16px; border-radius:14px; border:2px solid var(--rule); font-family:'Nunito'; font-weight:700; font-size:16px; resize:none;" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    </div>
+    <div class="history-summary-row">
+      <div class="history-stat-card"><div class="history-stat-num" id="typing-live-wpm">0</div><div class="history-stat-label">WPM</div></div>
+      <div class="history-stat-card"><div class="history-stat-num" id="typing-live-accuracy">100%</div><div class="history-stat-label">Accuracy</div></div>
+    </div>
+    <button class="link-btn" id="typing-quit-btn" style="display:block; margin:14px auto 0;">Quit to home</button>
+  </div>
+
+  <!-- TYPING PRACTICE RESULTS VIEW -->
+  <div id="typing-results-view" class="view">
+    <div class="card score-hero" id="typing-results-hero">
+      <div><div class="score-num" id="typing-final-wpm">0</div></div>
+      <div>
+        <div class="score-band" id="typing-final-band">—</div>
+        <div class="score-sub" id="typing-final-sub">—</div>
+      </div>
+    </div>
+    <div class="history-summary-row">
+      <div class="history-stat-card"><div class="history-stat-num" id="typing-result-accuracy">0%</div><div class="history-stat-label">Accuracy</div></div>
+      <div class="history-stat-card"><div class="history-stat-num" id="typing-result-chars">0</div><div class="history-stat-label">Letters typed</div></div>
+      <div class="history-stat-card"><div class="history-stat-num" id="typing-result-errors">0</div><div class="history-stat-label">Mistakes</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="typing-retry-btn">Try again</button>
+      <button class="btn btn-go" id="typing-home-btn">Back to Typing home</button>
+    </div>
   </div>
 
   <!-- WARMUP VIEW -->
@@ -471,6 +586,30 @@ function uniqueStrOptions(correct, candidates, padFn){
   return out;
 }
 
+/* --- Word-problem flavour: wraps bare arithmetic in varied, kid-friendly real-world phrasing
+   so the same numbers don't always show up in an identical bare "a + b" format on repeat plays. --- */
+const WP_NAMES = ['Maya','Liam','Zoe','Noah','Aisha','Leo','Ruby','Kai','Ella','Sam','Priya','Jack','Chen','Mia','Oscar','Tara'];
+const WP_ITEMS = ['stickers','marbles','crayons','balloons','stars','shells','buttons','blocks','apples','coins'];
+function wrapAdd(a, b, ans){
+  const name = pick(WP_NAMES), item = pick(WP_ITEMS);
+  const name2 = pick(WP_NAMES.filter(n=>n!==name));
+  const templates = [
+    `${a} + ${b} = ?`,
+    `${name} has ${a} ${item}. ${name} gets ${b} more. How many ${item} does ${name} have now?`,
+    `${name} has ${a} ${item} and ${name2} has ${b} ${item}. How many do they have altogether?`,
+  ];
+  return pick(templates);
+}
+function wrapSub(a, b, ans){
+  const name = pick(WP_NAMES), item = pick(WP_ITEMS);
+  const templates = [
+    `${a} - ${b} = ?`,
+    `${name} has ${a} ${item}. ${name} gives away ${b}. How many ${item} does ${name} have left?`,
+    `There were ${a} ${item} in a jar. ${b} were used. How many ${item} are left?`,
+  ];
+  return pick(templates);
+}
+
 /* ============================= MATHS — KINDERGARTEN ============================= */
 const MK = {};
 const SHAPE_SIDES = {triangle:3, square:4, rectangle:4, pentagon:5, hexagon:6};
@@ -493,7 +632,7 @@ MK.countingNumbers = (diff) => {
 MK.additionTo10 = (diff) => {
   if(diff==='basic'){
     const a=rnd(1,3), b=rnd(1,2);
-    return numQ('Addition to 10','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a} + ${b} = ${a+b}`});
+    return numQ('Addition to 10','basic', wrapAdd(a,b,a+b), a+b, {explanation:`${a} + ${b} = ${a+b}`});
   }
   if(diff==='intermediate'){
     const a=rnd(1,6), b=rnd(1,10-a);
@@ -506,7 +645,7 @@ MK.additionTo10 = (diff) => {
 MK.subtractionTo10 = (diff) => {
   if(diff==='basic'){
     const b=rnd(1,2), a=b+rnd(1,3);
-    return numQ('Subtraction to 10','basic', `${a} - ${b} = ?`, a-b, {explanation:`${a} - ${b} = ${a-b}`});
+    return numQ('Subtraction to 10','basic', wrapSub(a,b,a-b), a-b, {explanation:`${a} - ${b} = ${a-b}`});
   }
   if(diff==='intermediate'){
     const a=rnd(5,10), b=rnd(1,a);
@@ -569,13 +708,13 @@ const MATHSK_TOPICS = [
 const M1 = {};
 
 M1.additionTo20 = (diff) => {
-  if(diff==='basic'){ const a=rnd(1,8), b=rnd(1,10-a>0?10-a:2); return numQ('Addition to 20','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  if(diff==='basic'){ const a=rnd(1,8), b=rnd(1,10-a>0?10-a:2); return numQ('Addition to 20','basic', wrapAdd(a,b,a+b), a+b, {explanation:`${a}+${b}=${a+b}`}); }
   if(diff==='intermediate'){ const a=rnd(5,15), b=rnd(1,20-a); return numQ('Addition to 20','intermediate', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
   const a=rnd(1,8), b=rnd(1,6), c=rnd(1,6);
   return numQ('Addition to 20','advanced', `${a} + ${b} + ${c} = ?`, a+b+c, {explanation:`${a}+${b}+${c}=${a+b+c}`});
 };
 M1.subtractionTo20 = (diff) => {
-  if(diff==='basic'){ const b=rnd(1,5), a=b+rnd(1,5); return numQ('Subtraction to 20','basic', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
+  if(diff==='basic'){ const b=rnd(1,5), a=b+rnd(1,5); return numQ('Subtraction to 20','basic', wrapSub(a,b,a-b), a-b, {explanation:`${a}-${b}=${a-b}`}); }
   if(diff==='intermediate'){ const a=rnd(10,20), b=rnd(1,a); return numQ('Subtraction to 20','intermediate', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
   const total=rnd(12,20), gone=rnd(2,total-2);
   return numQ('Subtraction to 20','advanced', `There are ${total} birds on a fence. ${gone} fly away. How many are left?`, total-gone, {explanation:`${total}-${gone}=${total-gone}`});
@@ -638,13 +777,13 @@ const MATHS1_TOPICS = [
 /* ============================= MATHS — YEAR 2 ============================= */
 const M2 = {};
 M2.additionTo100 = (diff) => {
-  if(diff==='basic'){ const a=rnd(10,80), b=rnd(1,9); return numQ('Addition to 100','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  if(diff==='basic'){ const a=rnd(10,80), b=rnd(1,9); return numQ('Addition to 100','basic', wrapAdd(a,b,a+b), a+b, {explanation:`${a}+${b}=${a+b}`}); }
   if(diff==='intermediate'){ const a=rnd(10,70), b=rnd(10,29); return numQ('Addition to 100','intermediate', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
   const a=rnd(10,40), b=rnd(10,30), c=rnd(5,20);
   return numQ('Addition to 100','advanced', `${a} + ${b} + ${c} = ?`, a+b+c, {explanation:`${a}+${b}+${c}=${a+b+c}`});
 };
 M2.subtractionTo100 = (diff) => {
-  if(diff==='basic'){ const a=rnd(20,90), b=rnd(1,9); return numQ('Subtraction to 100','basic', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
+  if(diff==='basic'){ const a=rnd(20,90), b=rnd(1,9); return numQ('Subtraction to 100','basic', wrapSub(a,b,a-b), a-b, {explanation:`${a}-${b}=${a-b}`}); }
   if(diff==='intermediate'){ const a=rnd(40,99), b=rnd(10,a-5); return numQ('Subtraction to 100','intermediate', `${a} - ${b} = ?`, a-b, {explanation:`${a}-${b}=${a-b}`}); }
   const total=rnd(50,100), spent=rnd(10,total-10);
   return numQ('Subtraction to 100','advanced', `You have $${total}. You spend $${spent}. How much is left?`, total-spent, {unit:'$', explanation:`${total}-${spent}=${total-spent}`});
@@ -691,7 +830,7 @@ const MATHS2_TOPICS = [
 /* ============================= MATHS — YEAR 3 ============================= */
 const M3 = {};
 M3.addSub3digit = (diff) => {
-  if(diff==='basic'){ const a=rnd(10,80), b=rnd(10,19); return numQ('Addition & Subtraction','basic', `${a} + ${b} = ?`, a+b, {explanation:`${a}+${b}=${a+b}`}); }
+  if(diff==='basic'){ const a=rnd(10,80), b=rnd(10,19); return numQ('Addition & Subtraction','basic', wrapAdd(a,b,a+b), a+b, {explanation:`${a}+${b}=${a+b}`}); }
   if(diff==='intermediate'){ const a=rnd(100,800), b=rnd(50,199); const op=pick(['+','-']); const ans = op==='+'?a+b:a-b; return numQ('Addition & Subtraction','intermediate', `${a} ${op} ${b} = ?`, ans, {explanation:`${a}${op}${b}=${ans}`}); }
   const a=rnd(100,500), b=rnd(50,300), c=rnd(20,150);
   return numQ('Addition & Subtraction','advanced', `${a} + ${b} - ${c} = ?`, a+b-c, {explanation:`${a}+${b}=${a+b}, then -${c} = ${a+b-c}`});
@@ -1424,7 +1563,7 @@ const TOPIC_SETS = {
 };
 
 /* ============================= APP STATE & UI ============================= */
-const state = { year:null, subject:null, selectedTopics:new Set(), level:'intermediate', length:10, questions:[], index:0, answers:[], studentName:'' };
+const state = { year:null, subject:null, selectedTopics:new Set(), level:'intermediate', length:10, questions:[], index:0, answers:[], studentName:'', isNaplan:false, naplanDomain:null };
 
 const studentNameInput = document.getElementById('student-name-input');
 studentNameInput.addEventListener('input', ()=>{ state.studentName = studentNameInput.value.trim(); });
@@ -1518,6 +1657,7 @@ startBtn.addEventListener('click', ()=>{
 });
 
 function topicSummaryLabel(){
+  if(state.isNaplan) return state.naplanDomain==='numeracy' ? 'NAPLAN Numeracy' : 'NAPLAN Spelling';
   const allTopics = TOPIC_SETS[state.year][state.subject];
   if(state.selectedTopics.size === allTopics.length) return 'All topics';
   const chosen = allTopics.filter(t=>state.selectedTopics.has(t.key));
@@ -1555,6 +1695,7 @@ function weightedTopicPick(topics){
 }
 
 function buildAndStartTest(){
+  state.isNaplan = false;
   Object.keys(usedBank).forEach(k=>delete usedBank[k]);
   const allTopics = TOPIC_SETS[state.year][state.subject];
   const topics = allTopics.filter(t=>state.selectedTopics.has(t.key));
@@ -1575,6 +1716,230 @@ function buildAndStartTest(){
   showView('test-view');
   renderQuestion();
 }
+
+/* ============================= NAPLAN PRACTICE ============================= */
+let naplanYear = null;
+let naplanDomain = null;
+const naplanYearRow = document.getElementById('naplan-year-row');
+const naplanDomainRow = document.getElementById('naplan-domain-row');
+const naplanStartBtn = document.getElementById('naplan-start-btn');
+
+naplanYearRow.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    naplanYearRow.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    naplanYear = btn.dataset.naplanYear;
+    updateNaplanStartButton();
+  });
+});
+naplanDomainRow.querySelectorAll('.subject-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    naplanDomainRow.querySelectorAll('.subject-card').forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    naplanDomain = card.dataset.naplanDomain;
+    updateNaplanStartButton();
+  });
+});
+function updateNaplanStartButton(){
+  const ready = naplanYear && naplanDomain;
+  naplanStartBtn.disabled = !ready;
+  naplanStartBtn.textContent = ready ? `Start NAPLAN ${naplanDomain==='numeracy'?'Numeracy':'Spelling'} (Yr ${naplanYear}) 🚀` : 'Pick a year & domain';
+  naplanStartBtn.className = 'btn btn-go' + (naplanDomain==='spelling' ? ' english' : '');
+}
+naplanStartBtn.addEventListener('click', ()=>{
+  if(!naplanYear || !naplanDomain) return;
+  buildAndStartNaplanTest();
+});
+
+function buildAndStartNaplanTest(){
+  Object.keys(usedBank).forEach(k=>delete usedBank[k]);
+  state.isNaplan = true;
+  state.naplanDomain = naplanDomain;
+  state.year = naplanYear;
+  state.level = 'intermediate';
+
+  let questions;
+  if(naplanDomain==='numeracy'){
+    state.subject = 'maths';
+    const topics = TOPIC_SETS[naplanYear].maths;
+    const dist = distByLength(15, 'intermediate');
+    let sequence = [];
+    Object.entries(dist).forEach(([d,n])=>{ for(let i=0;i<n;i++) sequence.push(d); });
+    sequence = shuffle(sequence);
+    questions = sequence.map(diff=>{
+      const topicObj = pick(topics);
+      const q = topicObj.gen(diff);
+      q.topicKey = topicObj.key;
+      q.reinforced = false;
+      return q;
+    });
+  } else {
+    state.subject = 'english';
+    const dist = distByLength(10, 'intermediate');
+    let sequence = [];
+    Object.entries(dist).forEach(([d,n])=>{ for(let i=0;i<n;i++) sequence.push(d); });
+    sequence = shuffle(sequence);
+    questions = sequence.map(diff=>{
+      const q = genSpellingKids(diff, naplanYear);
+      q.topicKey = null;
+      q.reinforced = false;
+      return q;
+    });
+  }
+
+  state.questions = questions;
+  state.index = 0;
+  state.answers = new Array(questions.length).fill(null);
+  showView('test-view');
+  renderQuestion();
+}
+
+/* ============================= TYPING PRACTICE ============================= */
+const TYPING_CONTENT = {
+  basic: ['the','cat','dog','run','sun','big','red','can','sit','hat','box','fun','hop','pig','top','bed','cup','egg','fan','jam','kid','leg','map','net','pan','rat','sad','ten','van','wet','yes','zoo','ant','arm','bag','bus','cow','fox','gap','hen'],
+  intermediate: [
+    'The cat sat on the soft mat.',
+    'We like to play in the park.',
+    'My dog can run very fast.',
+    'She has a big red ball.',
+    'The sun is bright and warm today.',
+    'I can read a fun story book.',
+    'Birds fly high in the blue sky.',
+    'We eat lunch at twelve o\u2019clock.',
+    'The little duck swims in the pond.',
+    'Dad drives the car to school.',
+  ],
+  advanced: [
+    'The curious children explored the quiet forest trail.',
+    'Our class visited the museum to see the dinosaur bones.',
+    'The gentle rain made a soft sound on the roof.',
+    'She practised her spelling words every single night.',
+    'The friendly librarian helped us find a great book.',
+    'A rainbow appeared after the afternoon thunderstorm.',
+    'The clever fox jumped quickly over the fence.',
+    'We planted seeds and watched them grow into flowers.',
+    'The excited puppy wagged its tail happily.',
+    'Everyone cheered when the home team scored a goal.',
+  ]
+};
+function buildTypingPassage(level, minLength){
+  const bank = TYPING_CONTENT[level] || TYPING_CONTENT.intermediate;
+  let text = '';
+  while(text.length < minLength){ text += pick(bank) + ' '; }
+  return text.trim();
+}
+
+let typingLevel = 'intermediate';
+let typingDuration = 30;
+let typingState = { text:'', typed:'', startTime:null, duration:30, timeLeft:30, intervalId:null };
+
+const typingLevelRow = document.getElementById('typing-level-row');
+const typingDurationRow = document.getElementById('typing-duration-row');
+typingLevelRow.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    typingLevelRow.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    typingLevel = btn.dataset.typingLevel;
+  });
+});
+typingDurationRow.querySelectorAll('.pill').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    typingDurationRow.querySelectorAll('.pill').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    typingDuration = parseInt(btn.dataset.typingDuration,10);
+  });
+});
+
+function countCorrectChars(){
+  let c=0;
+  const n = Math.min(typingState.typed.length, typingState.text.length);
+  for(let i=0;i<n;i++){ if(typingState.typed[i]===typingState.text[i]) c++; }
+  return c;
+}
+function renderTypingPassage(){
+  const text = typingState.text, typed = typingState.typed;
+  let html = '';
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    let cls = '';
+    if(i < typed.length){ cls = typed[i]===ch ? 'ty-correct' : 'ty-incorrect'; }
+    else if(i === typed.length){ cls = 'ty-cursor'; }
+    const displayCh = ch===' ' ? '&nbsp;' : ch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    html += `<span class="${cls}">${displayCh}</span>`;
+  }
+  const passageEl = document.getElementById('typing-passage');
+  passageEl.innerHTML = html;
+  const cursorEl = passageEl.querySelector('.ty-cursor');
+  if(cursorEl && cursorEl.scrollIntoView) cursorEl.scrollIntoView({block:'nearest'});
+}
+function updateLiveTypingStats(){
+  const correctChars = countCorrectChars();
+  const totalTyped = typingState.typed.length;
+  const accuracy = totalTyped>0 ? Math.round((correctChars/totalTyped)*100) : 100;
+  let wpm = 0;
+  if(typingState.startTime){
+    const elapsedMin = (Date.now()-typingState.startTime)/60000;
+    wpm = elapsedMin>0 ? Math.round((correctChars/5)/elapsedMin) : 0;
+  }
+  document.getElementById('typing-live-wpm').textContent = wpm;
+  document.getElementById('typing-live-accuracy').textContent = accuracy+'%';
+}
+function startTypingTimer(){
+  typingState.intervalId = setInterval(()=>{
+    typingState.timeLeft--;
+    document.getElementById('typing-timer').textContent = typingState.timeLeft+'s';
+    if(typingState.timeLeft<=0){ clearInterval(typingState.intervalId); endTypingTest(); }
+  }, 1000);
+}
+function startTypingTest(){
+  typingState = { text: buildTypingPassage(typingLevel, 1500), typed:'', startTime:null, duration:typingDuration, timeLeft:typingDuration, intervalId:null };
+  document.getElementById('typing-timer').textContent = typingDuration+'s';
+  document.getElementById('typing-input').value = '';
+  document.getElementById('typing-live-wpm').textContent = '0';
+  document.getElementById('typing-live-accuracy').textContent = '100%';
+  renderTypingPassage();
+  showView('typing-active-view');
+  setTimeout(()=>document.getElementById('typing-input').focus(), 50);
+}
+document.getElementById('typing-start-btn').addEventListener('click', startTypingTest);
+document.getElementById('typing-input').addEventListener('input', (e)=>{
+  if(!typingState.startTime){ typingState.startTime = Date.now(); startTypingTimer(); }
+  typingState.typed = e.target.value;
+  if(typingState.typed.length >= typingState.text.length - 80){
+    typingState.text += ' ' + buildTypingPassage(typingLevel, 800);
+  }
+  renderTypingPassage();
+  updateLiveTypingStats();
+});
+document.getElementById('typing-quit-btn').addEventListener('click', ()=>{
+  if(typingState.intervalId) clearInterval(typingState.intervalId);
+  if(confirm('Quit this typing game?')) switchTab('typing');
+});
+function endTypingTest(){
+  const correctChars = countCorrectChars();
+  const totalTyped = typingState.typed.length;
+  const elapsedMin = typingState.duration/60;
+  const wpm = Math.round((correctChars/5)/elapsedMin);
+  const accuracy = totalTyped>0 ? Math.round((correctChars/totalTyped)*100) : 100;
+  const errors = totalTyped-correctChars;
+
+  document.getElementById('typing-final-wpm').textContent = wpm;
+  let band, color;
+  if(wpm>=40){ band='Super speedy! 🚀'; color='var(--good)'; }
+  else if(wpm>=20){ band='Great job! 🎉'; color='var(--good)'; }
+  else if(wpm>=10){ band='Nice work! 💪'; color='var(--sun-dark)'; }
+  else { band='Keep practising! 🌱'; color='var(--bad)'; }
+  const bandEl = document.getElementById('typing-final-band');
+  bandEl.textContent = `${band} — ${wpm} WPM`;
+  bandEl.style.color = color;
+  document.getElementById('typing-final-sub').textContent = `${accuracy}% accuracy over ${typingState.duration} seconds`;
+  document.getElementById('typing-result-accuracy').textContent = accuracy+'%';
+  document.getElementById('typing-result-chars').textContent = totalTyped;
+  document.getElementById('typing-result-errors').textContent = errors;
+  showView('typing-results-view');
+}
+document.getElementById('typing-retry-btn').addEventListener('click', startTypingTest);
+document.getElementById('typing-home-btn').addEventListener('click', ()=>switchTab('typing'));
 
 /* --- Speech: try a real recorded pronunciation first (much clearer than synthetic
    speech), falling back to the browser's built-in voice — which the user can pick and
@@ -1622,15 +1987,24 @@ document.querySelectorAll('.voice-test-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>speakWithBrowserTTS("This is your backup voice, used when a real recording isn't available."));
 });
 
+let speechRequestId = 0;
 function speakWithBrowserTTS(textInput){
   if(!('speechSynthesis' in window)) return;
   const text = (textInput && typeof textInput === 'object' && 'w' in textInput) ? String(textInput.w) : String(textInput);
+  const myId = ++speechRequestId;
   window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  if(selectedVoice){ utter.voice = selectedVoice; utter.lang = selectedVoice.lang; }
-  else { utter.lang = 'en-AU'; }
-  utter.rate = selectedRate;
-  window.speechSynthesis.speak(utter);
+  // Browsers don't always finish cancelling the previous utterance before a same-tick
+  // speak() call is queued — this can make the OLD word's audio play instead of (or on
+  // top of) the new one. A short delay, plus checking we're still the latest request,
+  // eliminates that overlap/stale-utterance race entirely.
+  setTimeout(()=>{
+    if(myId !== speechRequestId) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    if(selectedVoice){ utter.voice = selectedVoice; utter.lang = selectedVoice.lang; }
+    else { utter.lang = 'en-AU'; }
+    utter.rate = selectedRate;
+    window.speechSynthesis.speak(utter);
+  }, 60);
 }
 
 async function fetchWordAudioUrl(word){
@@ -1661,25 +2035,29 @@ async function fetchWordAudioUrl(word){
   }
 }
 
-async function speakWord(wordInput){
+function speakWord(wordInput){
   const word = (wordInput && typeof wordInput === 'object' && 'w' in wordInput) ? String(wordInput.w) : String(wordInput);
+  speechRequestId++; // invalidate any TTS from a previous word that hasn't fired yet
   if(currentWordAudio){ try{ currentWordAudio.pause(); }catch(e){} currentWordAudio = null; }
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-  const isSingleWord = /^[a-zA-Z]+$/.test(word.trim());
-  if(isSingleWord){
-    const url = await fetchWordAudioUrl(word);
-    if(url){
-      try {
-        const audio = new Audio(url);
-        audio.playbackRate = selectedRate <= 0.75 ? 0.75 : 1;
-        currentWordAudio = audio;
-        await audio.play();
-        return;
-      } catch(e){ /* fall through to browser voice below */ }
-    }
+  const key = word.toLowerCase();
+  const cachedUrl = wordAudioCache[key];
+  if(cachedUrl){
+    try {
+      if('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const audio = new Audio(cachedUrl);
+      audio.playbackRate = selectedRate <= 0.75 ? 0.75 : 1;
+      currentWordAudio = audio;
+      audio.play().catch(()=>{ speakWithBrowserTTS(word); });
+      return;
+    } catch(e){ /* fall through to browser voice below */ }
   }
+  // No cached recording ready yet — speak immediately with the browser voice so playback is
+  // never blocked waiting on the network (and stays safe under autoplay/gesture policies).
   speakWithBrowserTTS(word);
+  if(/^[a-zA-Z]+$/.test(word.trim()) && !(key in wordAudioCache)){
+    fetchWordAudioUrl(word); // fire-and-forget; warms the cache for the next replay
+  }
 }
 
 /* Full sentences (e.g. the "read aloud" question button) always use the browser voice —
@@ -1806,6 +2184,7 @@ function startSightword(){
   swState = { words: genSightWordRound(swBank(), 10), index:0, correct:0 };
   swIntro.style.display='none'; swSummary.style.display='none'; swActive.style.display='block';
   swLiveScore.textContent = `Correct: 0 / ${swState.words.length}`;
+  swState.words.forEach(w=>fetchWordAudioUrl(w)); // prefetch so playback is always instant
   swShowWord();
 }
 swReplayBtn.addEventListener('click', ()=>speakWord(swCurrentWord()));
@@ -1849,6 +2228,7 @@ function startSpellingBee(){
   sbState.index = 0; sbState.correct = 0; sbState.results = [];
   sbIntro.style.display='none'; sbSummary.style.display='none'; sbActive.style.display='block';
   sbLiveScore.textContent = `Correct: 0 / ${sbState.words.length}`;
+  sbState.words.forEach(w=>fetchWordAudioUrl(w.w)); // prefetch so playback is always instant
   sbShowWord();
 }
 const sbExplainBtn = document.getElementById('spellingbee-explain-btn');
@@ -1960,7 +2340,7 @@ nextBtn.addEventListener('click', ()=>{
   else { showResults(); }
 });
 document.getElementById('quit-btn').addEventListener('click', ()=>{
-  if(confirm('Quit this activity? Your progress will not be saved.')) showView('home-view');
+  if(confirm('Quit this activity? Your progress will not be saved.')) showView(state.isNaplan ? 'naplan-home-view' : 'home-view');
 });
 
 /* --- History persistence (localStorage; separate key from Test Bench) --- */
@@ -1981,6 +2361,7 @@ function saveHistoryRecord(record){
 
 /* --- Results view --- */
 function showResults(){
+  if(state.isNaplan){ showNaplanResults(); return; }
   const total = state.questions.length;
   const correct = state.answers.filter(a=>a.isCorrect).length;
   const pct = Math.round((correct/total)*100);
@@ -2045,28 +2426,85 @@ document.getElementById('retry-btn').addEventListener('click', buildAndStartTest
 document.getElementById('home-btn').addEventListener('click', ()=>showView('home-view'));
 document.getElementById('view-history-from-results-btn').addEventListener('click', ()=>switchTab('history'));
 
+function showNaplanResults(){
+  const total = state.questions.length;
+  const correct = state.answers.filter(a=>a.isCorrect).length;
+  const pct = Math.round((correct/total)*100);
+  document.getElementById('naplan-score-num').textContent = `${correct}/${total}`;
+  let band, sub, color;
+  if(pct>=90){ band='Amazing! 🌟'; sub='Outstanding NAPLAN-style performance!'; color='var(--good)'; }
+  else if(pct>=75){ band='Great job! 🎉'; sub='A solid result for this domain.'; color='var(--good)'; }
+  else if(pct>=50){ band='Good try! 💪'; sub='Getting there — check the answers below.'; color='var(--sun-dark)'; }
+  else { band='Keep practising! 🌱'; sub='Worth another go before the real test.'; color='var(--bad)'; }
+  const bandEl = document.getElementById('naplan-score-band');
+  bandEl.textContent = band; bandEl.style.color = color;
+  document.getElementById('naplan-score-sub').textContent = `Year ${state.year} · ${state.naplanDomain==='numeracy'?'Numeracy':'Spelling'} · ${sub}`;
+
+  const rows = state.questions.map((q,i)=>({q, a:state.answers[i]}));
+  const wrong = rows.filter(r=>!r.a.isCorrect);
+  const right = rows.filter(r=>r.a.isCorrect);
+  function naplanWrongCard({q,a}){
+    const correctText = q.type==='mcq' ? q.correct : `${q.answer}${q.unit?' '+q.unit:''}`;
+    const givenText = (a.given===null||a.given===undefined||a.given==='') ? '(no answer)' : `${a.given}${q.type==='numeric'&&q.unit?' '+q.unit:''}`;
+    return `<div class="review-item incorrect">
+      <div class="review-head"><span class="review-icon incorrect">✗ Not quite</span><span class="q-difficulty diff-${q.difficulty}" style="margin-bottom:0;">${DIFF_LABELS[q.difficulty]} · ${q.topic}</span></div>
+      <p class="review-prompt">${q.prompt}</p>
+      <p class="review-line"><b>Your answer:</b> ${givenText}</p>
+      <p class="review-line"><b>Correct answer:</b> ${correctText}</p>
+      ${q.explanation?`<div class="working-block"><p class="working-label">How to solve it</p><p class="working-text">${q.explanation}</p></div>`:''}
+    </div>`;
+  }
+  function naplanRightCard({q,a}){
+    return `<div class="review-item correct">
+      <div class="review-head"><span class="review-icon correct">✓ Correct</span><span class="q-difficulty diff-${q.difficulty}" style="margin-bottom:0;">${DIFF_LABELS[q.difficulty]} · ${q.topic}</span></div>
+      <p class="review-prompt">${q.prompt}</p>
+    </div>`;
+  }
+  let html = '';
+  if(wrong.length>0){ html += `<p class="section-label">Let's look at these (${wrong.length})</p>` + wrong.map(naplanWrongCard).join(''); }
+  if(right.length>0){ html += `<p class="section-label" style="margin-top:16px;">Nailed it (${right.length})</p>` + right.map(naplanRightCard).join(''); }
+  document.getElementById('naplan-review-list').innerHTML = html;
+  showView('naplan-results-view');
+}
+document.getElementById('naplan-retry-btn').addEventListener('click', buildAndStartNaplanTest);
+document.getElementById('naplan-home-btn').addEventListener('click', ()=>switchTab('naplan'));
+
 function showView(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   const tabBar = document.getElementById('tab-bar');
-  tabBar.style.display = (id==='test-view' || id==='warmup-view') ? 'none' : 'flex';
+  tabBar.style.display = (id==='test-view' || id==='warmup-view' || id==='typing-active-view') ? 'none' : 'flex';
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
 /* ============================= HISTORY TAB ============================= */
 const tabPracticeBtn = document.getElementById('tab-practice-btn');
+const tabNaplanBtn = document.getElementById('tab-naplan-btn');
+const tabTypingBtn = document.getElementById('tab-typing-btn');
 const tabHistoryBtn = document.getElementById('tab-history-btn');
 let historyFilters = { student:'all', subject:'all' };
 function switchTab(tab){
+  tabPracticeBtn.classList.remove('selected');
+  tabNaplanBtn.classList.remove('selected');
+  tabTypingBtn.classList.remove('selected');
+  tabHistoryBtn.classList.remove('selected');
   if(tab==='history'){
-    tabPracticeBtn.classList.remove('selected'); tabHistoryBtn.classList.add('selected');
+    tabHistoryBtn.classList.add('selected');
     renderHistoryView(); showView('history-view');
+  } else if(tab==='naplan'){
+    tabNaplanBtn.classList.add('selected');
+    showView('naplan-home-view');
+  } else if(tab==='typing'){
+    tabTypingBtn.classList.add('selected');
+    showView('typing-home-view');
   } else {
-    tabHistoryBtn.classList.remove('selected'); tabPracticeBtn.classList.add('selected');
+    tabPracticeBtn.classList.add('selected');
     showView('home-view');
   }
 }
 tabPracticeBtn.addEventListener('click', ()=>switchTab('practice'));
+tabNaplanBtn.addEventListener('click', ()=>switchTab('naplan'));
+tabTypingBtn.addEventListener('click', ()=>switchTab('typing'));
 tabHistoryBtn.addEventListener('click', ()=>switchTab('history'));
 document.getElementById('history-subject-row').querySelectorAll('.pill').forEach(btn=>{
   btn.addEventListener('click', ()=>{
