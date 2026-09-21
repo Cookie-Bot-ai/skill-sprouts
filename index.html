@@ -462,7 +462,10 @@
       </div>
       <div class="card" id="spellingbee-summary" style="display:none;">
         <p class="section-label" style="text-align:center; justify-content:center;">🎉 Spelling bee complete!</p>
-        <div style="text-align:center;"><div class="score-num" id="spellingbee-final-score" style="margin-bottom:6px;">0/10</div></div>
+        <div style="text-align:center;">
+          <div class="score-num" id="spellingbee-final-score" style="margin-bottom:6px;">0/10</div>
+          <p class="score-sub" id="spellingbee-final-sub">words spelled correctly</p>
+        </div>
         <div id="spellingbee-review" style="margin-top:18px;"></div>
         <button class="btn btn-go english" id="spellingbee-continue-btn" style="margin-top:18px;">Continue →</button>
       </div>
@@ -530,6 +533,19 @@
     <div class="card">
       <p class="section-label">📋 Activity log</p>
       <div id="history-log"></div>
+    </div>
+    <div class="card">
+      <p class="section-label">⏱️ Warm-up history</p>
+      <div id="history-warmup-log"></div>
+    </div>
+    <div class="card">
+      <p class="section-label">📝 NAPLAN history</p>
+      <div id="history-naplan-log"></div>
+    </div>
+    <div class="card">
+      <p class="section-label">⌨️ Typing history</p>
+      <div id="history-typing-summary-cards" class="history-summary-row"></div>
+      <div id="history-typing-log"></div>
     </div>
   </div>
 
@@ -1696,6 +1712,7 @@ function weightedTopicPick(topics){
 
 function buildAndStartTest(){
   state.isNaplan = false;
+  state.sessionStartTime = Date.now();
   Object.keys(usedBank).forEach(k=>delete usedBank[k]);
   const allTopics = TOPIC_SETS[state.year][state.subject];
   const topics = allTopics.filter(t=>state.selectedTopics.has(t.key));
@@ -1757,6 +1774,7 @@ function buildAndStartNaplanTest(){
   state.naplanDomain = naplanDomain;
   state.year = naplanYear;
   state.level = 'intermediate';
+  state.sessionStartTime = Date.now();
 
   let questions;
   if(naplanDomain==='numeracy'){
@@ -1864,7 +1882,7 @@ function renderTypingPassage(){
     let cls = '';
     if(i < typed.length){ cls = typed[i]===ch ? 'ty-correct' : 'ty-incorrect'; }
     else if(i === typed.length){ cls = 'ty-cursor'; }
-    const displayCh = ch===' ' ? '&nbsp;' : ch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const displayCh = ch===' ' ? ' ' : ch.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     html += `<span class="${cls}">${displayCh}</span>`;
   }
   const passageEl = document.getElementById('typing-passage');
@@ -1936,6 +1954,16 @@ function endTypingTest(){
   document.getElementById('typing-result-accuracy').textContent = accuracy+'%';
   document.getElementById('typing-result-chars').textContent = totalTyped;
   document.getElementById('typing-result-errors').textContent = errors;
+
+  saveHistoryRecord({
+    type:'typing',
+    date: new Date().toISOString(),
+    student: state.studentName || 'Unnamed',
+    level: typingLevel,
+    durationSeconds: typingState.duration,
+    wpm, accuracy, totalTyped, errors
+  });
+
   showView('typing-results-view');
 }
 document.getElementById('typing-retry-btn').addEventListener('click', startTypingTest);
@@ -2138,8 +2166,17 @@ function submitWarmupAnswer(){
 warmupInput.addEventListener('keydown', e=>{ if(e.key==='Enter') submitWarmupAnswer(); });
 function endWarmup(){
   warmupActive.style.display='none'; warmupSummary.style.display='block';
+  const pct = warmupState.attempted>0 ? Math.round((warmupState.correct/warmupState.attempted)*100) : 0;
   document.getElementById('warmup-final-score').textContent = warmupState.correct;
-  document.getElementById('warmup-final-sub').textContent = `correct out of ${warmupState.attempted} attempted`;
+  document.getElementById('warmup-final-sub').textContent = `correct out of ${warmupState.attempted} attempted (${pct}%)`;
+  saveHistoryRecord({
+    type:'warmup', kind:'maths_drill',
+    date: new Date().toISOString(),
+    student: state.studentName || 'Unnamed',
+    year: state.year, subject:'maths',
+    correct: warmupState.correct, total: warmupState.attempted, pct,
+    durationSeconds: 60
+  });
 }
 document.getElementById('warmup-start-btn').addEventListener('click', startWarmup);
 document.getElementById('warmup-skip-btn').addEventListener('click', ()=>{ if(warmupState.intervalId) clearInterval(warmupState.intervalId); buildAndStartTest(); });
@@ -2226,6 +2263,7 @@ function startSpellingBee(){
   const bank = SPELLBEE_WORDS[sbLevelForYear()] || SPELLBEE_WORDS.basic;
   sbState.words = shuffle(bank).slice(0, SPELLINGBEE_ROUND_SIZE);
   sbState.index = 0; sbState.correct = 0; sbState.results = [];
+  sbState.sessionStartTime = Date.now();
   sbIntro.style.display='none'; sbSummary.style.display='none'; sbActive.style.display='block';
   sbLiveScore.textContent = `Correct: 0 / ${sbState.words.length}`;
   sbState.words.forEach(w=>fetchWordAudioUrl(w.w)); // prefetch so playback is always instant
@@ -2257,7 +2295,10 @@ sbReplayBtn.addEventListener('click', ()=>speakWord(sbCurrentWord().w));
 function endSpellingBee(){
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
   sbActive.style.display='none'; sbSummary.style.display='block';
+  const pct = sbState.words.length>0 ? Math.round((sbState.correct/sbState.words.length)*100) : 0;
   document.getElementById('spellingbee-final-score').textContent = `${sbState.correct}/${sbState.words.length}`;
+  const finalSubEl = document.getElementById('spellingbee-final-sub');
+  if(finalSubEl) finalSubEl.textContent = `words spelled correctly (${pct}%)`;
   const missed = sbState.results.filter(r=>!r.isCorrect);
   const reviewEl = document.getElementById('spellingbee-review');
   if(missed.length===0){
@@ -2269,6 +2310,14 @@ function endSpellingBee(){
         <p class="review-line"><b>Correct spelling:</b> ${r.word}</p>
       </div>`).join('');
   }
+  saveHistoryRecord({
+    type:'warmup', kind:'spelling_bee',
+    date: new Date().toISOString(),
+    student: state.studentName || 'Unnamed',
+    year: state.year, subject:'english',
+    correct: sbState.correct, total: sbState.words.length, pct,
+    durationSeconds: Math.round((Date.now() - (sbState.sessionStartTime||Date.now()))/1000)
+  });
 }
 document.getElementById('spellingbee-start-btn').addEventListener('click', startSpellingBee);
 document.getElementById('spellingbee-skip-btn').addEventListener('click', ()=>{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); buildAndStartTest(); });
@@ -2376,10 +2425,12 @@ function showResults(){
   document.getElementById('score-sub').textContent = sub;
 
   saveHistoryRecord({
+    type:'test',
     date: new Date().toISOString(),
     student: state.studentName || 'Unnamed',
     year: state.year, subject: state.subject, topics: topicSummaryLabel(), level: state.level,
-    correct, total, pct
+    correct, total, pct,
+    durationSeconds: Math.round((Date.now() - (state.sessionStartTime||Date.now()))/1000)
   });
 
   const missedTopicLabels = new Set();
@@ -2439,6 +2490,17 @@ function showNaplanResults(){
   const bandEl = document.getElementById('naplan-score-band');
   bandEl.textContent = band; bandEl.style.color = color;
   document.getElementById('naplan-score-sub').textContent = `Year ${state.year} · ${state.naplanDomain==='numeracy'?'Numeracy':'Spelling'} · ${sub}`;
+
+  saveHistoryRecord({
+    type:'naplan',
+    kind: state.naplanDomain,
+    date: new Date().toISOString(),
+    student: state.studentName || 'Unnamed',
+    year: state.year,
+    subject: state.subject,
+    correct, total, pct,
+    durationSeconds: Math.round((Date.now() - (state.sessionStartTime||Date.now()))/1000)
+  });
 
   const rows = state.questions.map((q,i)=>({q, a:state.answers[i]}));
   const wrong = rows.filter(r=>!r.a.isCorrect);
@@ -2533,6 +2595,13 @@ function renderStudentFilterRow(all){
   });
 }
 function fmtShortDate(iso){ const d = new Date(iso); return d.toLocaleDateString(undefined, {day:'numeric', month:'short'}); }
+function fmtDuration(seconds){
+  if(seconds===null || seconds===undefined || isNaN(seconds)) return '';
+  const s = Math.max(0, Math.round(seconds));
+  if(s < 60) return `${s}s`;
+  const m = Math.floor(s/60), rem = s%60;
+  return rem>0 ? `${m}m ${rem}s` : `${m}m`;
+}
 function computeTrend(records){
   if(records.length<4) return null;
   const mid = Math.floor(records.length/2);
@@ -2593,24 +2662,97 @@ function renderHistoryLog(records){
   el.innerHTML = sorted.map(r=>{
     const color = r.pct>=75 ? 'var(--good)' : (r.pct>=50 ? 'var(--sun-dark)' : 'var(--bad)');
     const bg = r.pct>=75 ? 'var(--good-bg)' : (r.pct>=50 ? '#FFF1D8' : 'var(--bad-bg)');
+    const durationTag = r.durationSeconds!=null ? ` · ⏱ ${fmtDuration(r.durationSeconds)}` : '';
     return `<div class="history-log-row">
       <div>
-        <div class="history-log-meta">${r.student} · Year ${r.year} · ${r.subject==='maths'?'Maths':'English'} · ${r.topics}</div>
+        <div class="history-log-meta">${r.student} · Year ${r.year} · ${r.subject==='maths'?'Maths':'English'} · ${r.topics}${durationTag}</div>
         <div class="history-log-date">${new Date(r.date).toLocaleString(undefined,{dateStyle:'medium', timeStyle:'short'})}</div>
       </div>
       <div class="history-log-score" style="color:${color}; background:${bg};">${r.correct}/${r.total} (${r.pct}%)</div>
     </div>`;
   }).join('');
 }
+
+/* --- Warm-up / NAPLAN / Typing: tracked, shown separately from the main Practice chart --- */
+function renderWarmupLog(records){
+  const el = document.getElementById('history-warmup-log');
+  if(records.length===0){ el.innerHTML = `<p class="history-empty">No warm-ups completed yet.</p>`; return; }
+  const sorted = records.slice().reverse().slice(0,10);
+  el.innerHTML = sorted.map(r=>{
+    const color = r.pct>=75 ? 'var(--good)' : (r.pct>=50 ? 'var(--sun-dark)' : 'var(--bad)');
+    const bg = r.pct>=75 ? 'var(--good-bg)' : (r.pct>=50 ? '#FFF1D8' : 'var(--bad-bg)');
+    const kindLabel = r.kind==='maths_drill' ? 'Mental maths drill' : 'Spelling bee';
+    const durationTag = r.durationSeconds!=null ? ` · ⏱ ${fmtDuration(r.durationSeconds)}` : '';
+    return `<div class="history-log-row">
+      <div>
+        <div class="history-log-meta">${r.student} · ${kindLabel} · Year ${r.year}${durationTag}</div>
+        <div class="history-log-date">${new Date(r.date).toLocaleString(undefined,{dateStyle:'medium', timeStyle:'short'})}</div>
+      </div>
+      <div class="history-log-score" style="color:${color}; background:${bg};">${r.correct}/${r.total} (${r.pct}%)</div>
+    </div>`;
+  }).join('');
+}
+function renderNaplanLog(records){
+  const el = document.getElementById('history-naplan-log');
+  if(records.length===0){ el.innerHTML = `<p class="history-empty">No NAPLAN practice completed yet.</p>`; return; }
+  const sorted = records.slice().reverse().slice(0,10);
+  el.innerHTML = sorted.map(r=>{
+    const color = r.pct>=75 ? 'var(--good)' : (r.pct>=50 ? 'var(--sun-dark)' : 'var(--bad)');
+    const bg = r.pct>=75 ? 'var(--good-bg)' : (r.pct>=50 ? '#FFF1D8' : 'var(--bad-bg)');
+    const kindLabel = r.kind==='numeracy' ? 'Numeracy' : 'Spelling';
+    const durationTag = r.durationSeconds!=null ? ` · ⏱ ${fmtDuration(r.durationSeconds)}` : '';
+    return `<div class="history-log-row">
+      <div>
+        <div class="history-log-meta">${r.student} · ${kindLabel} · Year ${r.year}${durationTag}</div>
+        <div class="history-log-date">${new Date(r.date).toLocaleString(undefined,{dateStyle:'medium', timeStyle:'short'})}</div>
+      </div>
+      <div class="history-log-score" style="color:${color}; background:${bg};">${r.correct}/${r.total} (${r.pct}%)</div>
+    </div>`;
+  }).join('');
+}
+function renderTypingHistory(all){
+  let records = all.filter(r=>r.type==='typing');
+  if(historyFilters.student && historyFilters.student!=='all') records = records.filter(r=>r.student===historyFilters.student);
+  const summaryEl = document.getElementById('history-typing-summary-cards');
+  const logEl = document.getElementById('history-typing-log');
+  const sessions = records.length;
+  const avgWpm = sessions>0 ? Math.round(records.reduce((a,r)=>a+r.wpm,0)/sessions) : 0;
+  const avgAcc = sessions>0 ? Math.round(records.reduce((a,r)=>a+r.accuracy,0)/sessions) : 0;
+  summaryEl.innerHTML = `
+    <div class="history-stat-card"><div class="history-stat-num">${sessions}</div><div class="history-stat-label">Sessions</div></div>
+    <div class="history-stat-card"><div class="history-stat-num">${avgWpm}</div><div class="history-stat-label">Average WPM</div></div>
+    <div class="history-stat-card"><div class="history-stat-num">${avgAcc}%</div><div class="history-stat-label">Average accuracy</div></div>
+  `;
+  if(sessions===0){ logEl.innerHTML = `<p class="history-empty">No typing sessions yet.</p>`; return; }
+  const sorted = records.slice().reverse();
+  logEl.innerHTML = sorted.map(r=>{
+    const color = r.wpm>=40 ? 'var(--good)' : (r.wpm>=20 ? 'var(--sun-dark)' : 'var(--bad)');
+    const bg = r.wpm>=40 ? 'var(--good-bg)' : (r.wpm>=20 ? '#FFF1D8' : 'var(--bad-bg)');
+    return `<div class="history-log-row">
+      <div>
+        <div class="history-log-meta">${r.student} · ${r.level} words · ⏱ ${fmtDuration(r.durationSeconds)} · ${r.accuracy}% accuracy</div>
+        <div class="history-log-date">${new Date(r.date).toLocaleString(undefined,{dateStyle:'medium', timeStyle:'short'})}</div>
+      </div>
+      <div class="history-log-score" style="color:${color}; background:${bg};">${r.wpm} WPM</div>
+    </div>`;
+  }).join('');
+}
+
 function renderHistoryView(){
   const all = loadHistory();
   renderStudentFilterRow(all);
-  let filtered = all;
+  let filtered = all.filter(r=>(r.type||'test')==='test'); // legacy records with no type were always tests
   if(historyFilters.student && historyFilters.student!=='all') filtered = filtered.filter(r=>r.student===historyFilters.student);
   if(historyFilters.subject && historyFilters.subject!=='all') filtered = filtered.filter(r=>r.subject===historyFilters.subject);
   renderHistorySummary(filtered);
   renderHistoryChartSVG(filtered);
   renderHistoryLog(filtered);
+
+  let studentScoped = all;
+  if(historyFilters.student && historyFilters.student!=='all') studentScoped = studentScoped.filter(r=>r.student===historyFilters.student);
+  renderWarmupLog(studentScoped.filter(r=>r.type==='warmup'));
+  renderNaplanLog(studentScoped.filter(r=>r.type==='naplan'));
+  renderTypingHistory(all);
 }
 
 </script>
