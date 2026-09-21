@@ -437,7 +437,7 @@
       <div class="card" id="spellingbee-intro">
         <p class="section-label">🐝 Spelling Bee</p>
         <p class="q-prompt" style="font-size:18px;">Listen to each word, then type the spelling. 10 words per round.</p>
-        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:10px;">Plays a real recorded pronunciation when possible, with a backup voice you can pick below.</p>
+        <p style="font-size:13px; color:var(--ink-soft); margin-bottom:10px;">Plays a real recorded pronunciation when possible, with a backup voice you can pick below. The word's meaning is shown too, in case the sound isn't clear.</p>
         <p class="section-label" style="margin-top:6px;">Voice &amp; speed</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <select class="voice-select" style="flex:1; min-width:160px;"></select>
@@ -452,11 +452,10 @@
       </div>
       <div class="card" id="spellingbee-active" style="display:none;">
         <div class="test-top"><div class="test-meta">SPELLING BEE</div><div class="test-meta" id="spellingbee-progress">Word 1 / 10</div></div>
-        <div style="text-align:center; margin:20px 0 8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <div style="text-align:center; margin:20px 0 8px;">
           <button class="btn btn-secondary" id="spellingbee-replay-btn" style="width:auto; padding:12px 22px;">🔊 Play word</button>
-          <button class="btn btn-secondary" id="spellingbee-explain-btn" style="width:auto; padding:12px 22px;">💡 What does it mean?</button>
         </div>
-        <p id="spellingbee-explain-text" style="display:none; text-align:center; font-size:13.5px; color:var(--ink); background:var(--sun-bg,#FFF6DE); border:1px solid var(--sun); border-radius:12px; padding:12px 16px; margin:0 0 14px;"></p>
+        <p id="spellingbee-explain-text" style="text-align:center; font-size:13.5px; color:var(--ink); background:var(--sun-bg,#FFF6DE); border:1px solid var(--sun); border-radius:12px; padding:12px 16px; margin:0 0 14px;"></p>
         <div class="numeric-row"><input type="text" id="spellingbee-input" placeholder="Type the word — press Enter" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
         <p style="text-align:center; font-weight:700; font-size:13px; color:var(--ink-soft); margin-top:16px;" id="spellingbee-live-score">Correct: 0 / 0</p>
       </div>
@@ -2255,7 +2254,7 @@ function sbShowWord(){
   sbProgress.textContent = `Word ${sbState.index+1} / ${sbState.words.length}`;
   sbInput.value = '';
   const explainEl = document.getElementById('spellingbee-explain-text');
-  if(explainEl) explainEl.style.display = 'none';
+  if(explainEl) explainEl.textContent = `Meaning: ${sbCurrentWord().def}`;
   speakWord(sbCurrentWord().w);
   setTimeout(()=>sbInput.focus(), 50);
 }
@@ -2268,15 +2267,6 @@ function startSpellingBee(){
   sbLiveScore.textContent = `Correct: 0 / ${sbState.words.length}`;
   sbState.words.forEach(w=>fetchWordAudioUrl(w.w)); // prefetch so playback is always instant
   sbShowWord();
-}
-const sbExplainBtn = document.getElementById('spellingbee-explain-btn');
-if(sbExplainBtn){
-  sbExplainBtn.addEventListener('click', ()=>{
-    const el = document.getElementById('spellingbee-explain-text');
-    const word = sbCurrentWord();
-    el.textContent = `Meaning: ${word.def}`;
-    el.style.display = 'block';
-  });
 }
 function submitSpellingAnswer(){
   const given = sbInput.value.trim();
